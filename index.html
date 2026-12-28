@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b7a43">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MMC Keralam">
+<title>MMC Keralam</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#0b7a43;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;text-align:center}.b{width:84px;height:84px;border-radius:24px;background:#fff;margin:0 auto 18px;display:flex;align-items:center;justify-content:center}.b img{width:72px}p{opacity:.9;margin:6px 20px}</style>
+<script src="config.js"></script>
+<script src="gas-shim.js"></script>
+</head>
+<body><div><div class="b"><img src="icons/icon-192.png" alt=""></div><b style="font-size:20px">MMC Keralam</b><p id="m">Opening…</p></div>
+<script>
+/* The portal screens come from the Apps Script itself (same as the Android app did), so every portal update reaches the
+   phones automatically – nothing to upload here. A copy is kept on the phone, so the app opens without network. */
+(function () {
+  var C = 'mmc-portal', KEY = './__portal__', HEAD = '<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="theme-color" content="#0b7a43"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">';
+  function msg(t) { var m = document.getElementById('m'); if (m) m.textContent = t; }
+  function show(h) {
+    h = String(h).replace(/<head>/i, '<head>' + HEAD).replace(/<base target="_top">/i, '');
+    document.open(); document.write(h); document.close();
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+  function getCached() { return ('caches' in window ? caches.open(C).then(function (c) { return c.match(KEY); }).then(function (r) { return r ? r.json() : null; }) : Promise.resolve(null)).catch(function () { return null; }); }
+  function putCached(o) { if ('caches' in window) caches.open(C).then(function (c) { return c.put(KEY, new Response(JSON.stringify(o), { headers: { 'Content-Type': 'application/json' } })); }).catch(function () {}); }
+  function fetchNew() { return fetch(window.MMC_API + '?app=1&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (o) { if (!o || !o.html) throw new Error('empty'); return o; }); }
+  function bundled() { return fetch('portal.html').then(function (r) { return r.text(); }).then(function (h) { return { v: 'bundled', html: h }; }); }
+  getCached().then(function (c) {
+    if (c && c.html) {
+      show(c.html);
+      fetchNew().then(function (o) {            // update in the background; it is used from the next opening
+        if (o.v !== c.v) { putCached(o); setTimeout(function () { try { toast('A new version of MMC Keralam is ready – close and open the app to use it.'); } catch (e) {} }, 4000); }
+      }).catch(function () {});
+      return;
+    }
+    msg('Opening for the first time – needs network…');
+    fetchNew().then(function (o) { putCached(o); show(o.html); })
+      .catch(function () { return bundled().then(function (o) { putCached(o); show(o.html); }); })
+      .catch(function () { msg('No network. Open the app once with network to set it up.'); });
+  });
+})();
+</script>
+</body>
+</html>
