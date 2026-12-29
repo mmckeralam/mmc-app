@@ -1,5 +1,5 @@
 /* MMC Keralam app – keeps the app files on the phone so it opens without network. Version fe8bb1d216 */
-var CACHE = 'mmc-shell-3fb0878e3c';
+var CACHE = 'mmc-shell-71362f2cfd';
 var FILES = ['./', './index.html', './config.js', './gas-shim.js', './portal.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== CACHE && k !== 'mmc-portal'; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); })); });

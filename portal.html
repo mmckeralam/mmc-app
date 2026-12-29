@@ -934,6 +934,8 @@ table.d2{width:100%;border-collapse:collapse;font-size:13px}table.d2 th,table.d2
  <div id="v_places" class="tv hidden"><div id="places_out"></div></div>
  <div id="v_clin" class="tv hidden"><div id="clin_out"></div></div>
  <div id="v_dups" class="tv hidden"><div id="dups_out"></div></div>
+ <div id="v_subs" class="tv hidden"><div id="subs_out"></div></div>
+ <div id="v_creds" class="tv hidden"><div id="creds_out"></div></div>
 <div id="v_team" class="tv hidden"><div id="tm_out"><p class="muted">Loading…</p></div></div>
  <div id="v_rules" class="tv hidden"><div id="ru_out"><p class="muted">Loading…</p></div></div>
  <div id="v_mstat" class="tv hidden">
@@ -1196,7 +1198,7 @@ table.d2{width:100%;border-collapse:collapse;font-size:13px}table.d2 th,table.d2
   <div id="w_newjBox"></div>
   <div id="w_pinBox"><label>PIN <span class="req">*</span> <small class="muted">your own 4-digit PIN</small></label><input type="password" id="w_pin" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
     <p class="muted" style="margin:4px 0 0">First time? Tap Login without a PIN – you will be asked to create one.</p></div>
-  <div id="w_newPin" class="hidden"><div class="sugg"><i class="ico i-lock"></i> <b>Create your PIN.</b> Choose 4 digits only you know. You will use your GID and this PIN every time you log in. Do not share it.</div>
+  <div id="w_newPin" class="hidden"><div class="sugg"><i class="ico i-lock"></i> <b>Create your PIN.</b> Choose 4 digits. You will use your GID and this PIN every time you log in. Do not share it. The State Office super admin can see this PIN, so do not use your bank, ATM or phone PIN.</div>
     <div class="row"><div><label>New PIN</label><input type="password" id="w_pin1" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"></div>
     <div><label>Type it again</label><input type="password" id="w_pin2" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"></div></div></div>
   <div class="row"><div><label>Name</label><input type="text" id="w_name" class="ro" readonly></div></div>
@@ -1481,7 +1483,7 @@ function setTab(t) {
   if (t === 'site') { DSTAB = 'look'; dsInit(); document.querySelectorAll('#ds_tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === 'look'); }); }
   if (t === 'submit') stockHint();
   var show_ = {camp: ['camp', 'att'], opd: ['op'], submit: ['submit'], sum: ['sum']}[t] || [t];
-  ['who', 'camp', 'op', 'lab', 'med', 'hist', 'exp', 'stock', 'adm', 'submit', 'sum', 'users', 'plan', 'mrep', 'bill', 'site', 'attn', 'mmed', 'msg', 'rep', 'mstat', 'late', 'team', 'rules', 'day', 'preg', 'alert', 'fu', 'govt', 'docs', 'sys', 'cont', 'lent', 'cert', 'places', 'clin', 'dups'].forEach(function (v) { tog('v_' + v, show_.indexOf(v) > -1); });
+  ['who', 'camp', 'op', 'lab', 'med', 'hist', 'exp', 'stock', 'adm', 'submit', 'sum', 'users', 'plan', 'mrep', 'bill', 'site', 'attn', 'mmed', 'msg', 'rep', 'mstat', 'late', 'team', 'rules', 'day', 'preg', 'alert', 'fu', 'govt', 'docs', 'sys', 'cont', 'lent', 'cert', 'places', 'clin', 'dups', 'subs', 'creds'].forEach(function (v) { tog('v_' + v, show_.indexOf(v) > -1); });
   if (t === 'dash') { loadMine(); renderToday(); setTimeout(alPeek, 3000); }   // v56: the dashboard loads first
   renderCur(); renderRoleBar(); renderSideNav();
   if (t === 'sum') renderSummary();
@@ -4382,6 +4384,7 @@ function pwOpen(forced) {
   m.innerHTML = '<div class="card" style="max-width:420px;width:92%;margin-top:60px">' + (S.role === 'unit' && !forced ? pinBox() : '') + '<h2 style="margin-top:0">' + (forced ? 'Please set your own password' : 'Change my password') + '</h2>' +
     (forced ? '<p class="muted">The State Office gave you a new password. Choose your own before you continue.</p>' : '') +
     (S.role === 'unit' ? '<p style="font-size:13px;background:#fff7e6;border:1px solid #f5c26b;border-radius:10px;padding:8px 10px">This MMC login is used on all phones of ' + esc(S.veh ? S.veh.reg : 'this MMC') + '. After the change, the other phones must log in again with the new password – tell the team.</p>' : '') +
+    '<p class="muted" style="font-size:13px">The State Office super admin can see the password you set here. Do not use a password you use elsewhere.</p>' +
     '<label>Current password</label><input type="password" id="pw_old" autocomplete="current-password">' +
     '<label>New password</label><input type="password" id="pw_new" autocomplete="new-password">' +
     '<label>New password again</label><input type="password" id="pw_new2" autocomplete="new-password">' +
@@ -6571,7 +6574,7 @@ function mpDel(i) {
 function leSt(t, cls) { return '<span class="chip ' + (cls || '') + '">' + esc(t) + '</span>'; }
 function leRender() {
   var el = $('le_out'); if (!el || S.role !== 'unit') return;
-  if (myRole() !== 'mo') { el.innerHTML = '<div class="card"><h2><i class="ico i-history"></i> Late entry</h2><p>Past camps are entered by the <b>Medical Officer</b>. Log in as Medical Officer first.</p><button type="button" class="btn full" onclick="setTab(\'who\')">Staff login →</button></div>'; return; }
+  if (myRole() !== 'mo') { el.innerHTML = '<div class="card"><h2><i class="ico i-history"></i> Late entry</h2><p>Past camps are entered by the <b>Medical Officer</b>. Who is the doctor?</p>' + leWho() + '</div>'; return; }
   if (!LE) {
     var mine = (LEI && LEI.mine) || [], out = outList().filter(function (x) { return x.fn === 'submitLateEntry'; });
     el.innerHTML = '<div class="card"><h2><i class="ico i-history"></i> Late entry – a camp entered later</h2>' +
@@ -9092,7 +9095,7 @@ function md72() {
   var kp = mp.querySelector('.kpis'), mon = mp.querySelector('.monthIn'), h3 = mp.querySelector('h3');
   var title = h3 ? h3.textContent.replace(/\s+/g, ' ').trim() : 'This month';
   var box = document.createElement('div'); box.className = 'md72';
-  box.innerHTML = '<div class="hd"><b>📊 ' + esc(title.replace(/\d{2}\/\d{4}$/, '').trim()) + '</b></div><div class="rr"><div>' + v7ring(a.b ? a.a / a.b : 0, '#10b981') + '<div><b>' + a.a + '<small style="font-size:12px;color:#64748b">/' + a.b + '</small></b><span>' + esc(a.l || 'Camp days') + '</span><br>' + pace(a) + '</div></div><div>' + v7ring(b.b ? b.a / b.b : 0, '#6366f1') + '<div><b>' + b.a + '<small style="font-size:12px;color:#64748b">/' + b.b + '</small></b><span>' + esc(b.l || 'Patients') + '</span><br>' + pace(b) + '</div></div></div>';
+  box.innerHTML = '<div class="hd"><b>' + esc(title.replace(/\d{2}\/\d{4}$/, '').trim()) + '</b></div><div class="rr"><div>' + v7ring(a.b ? a.a / a.b : 0, '#10b981') + '<div><b>' + a.a + '<small style="font-size:12px;color:#64748b">/' + a.b + '</small></b><span>' + esc(a.l || 'Camp days') + '</span><br>' + pace(a) + '</div></div><div>' + v7ring(b.b ? b.a / b.b : 0, S.role === 'unit' ? '#d98e04' : '#6366f1') + '<div><b>' + b.a + '<small style="font-size:12px;color:#64748b">/' + b.b + '</small></b><span>' + esc(b.l || 'Patients') + '</span><br>' + pace(b) + '</div></div></div>';
   if (kp) { var k3 = document.createElement('div'); k3.className = 'k3'; k3.innerHTML = Array.prototype.map.call(kp.children, function (d) { var bb = d.querySelector('b'); return '<div><b>' + (bb ? bb.textContent : '') + '</b><span>' + esc(d.textContent.replace(bb ? bb.textContent : '', '').trim()) + '</span></div>'; }).join(''); box.appendChild(k3); kp.style.display = 'none'; }
   if (mon) box.querySelector('.hd').appendChild(mon);
   pgs.forEach(function (g) { g.style.display = 'none'; }); if (h3) h3.style.display = 'none';
@@ -9330,15 +9333,17 @@ function ob74() {
   if (bar && !ab) { ab = document.createElement('div'); ab.className = 'ab74'; bar.appendChild(ab); }
   if (ab) ab.innerHTML = (can('attention') ? '<button type="button" title="Needs attention" onclick="setTab(\'alert\')">' + SVG(OBI.alert) + (ALN ? '<span class="nb74">' + ALN + '</span>' : '') + '</button>' : '') + '<button type="button" title="Menu" onclick="mn74()">' + SVG(OBI.menu) + '</button>';
 }
+var MN74B = [];
 function mn74() {
+  MN74B = [];
   var m = $('mn74'); if (!m) { m = document.createElement('div'); m.id = 'mn74'; m.className = 'modal hidden'; m.onclick = function (e) { if (e.target === m) hide('mn74'); }; document.body.appendChild(m); }
   var nav = $('sideNav'), h = '', grid = [];
   var flush = function () { if (grid.length) { h += '<div class="mn74">' + grid.join('') + '</div>'; grid = []; } };
   if (nav) [].slice.call(nav.children).forEach(function (el) {
     if (el.classList.contains('sng')) { flush(); h += '<div class="mg74">' + esc(el.textContent) + '</div>'; }
     else if (el.tagName === 'BUTTON' && !el.classList.contains('snout')) {
-      var oc = (el.getAttribute('onclick') || '').replace(/"/g, '&quot;');
-      grid.push('<button type="button" class="' + (el.classList.contains('on') ? 'on' : '') + '" onclick="hide(\'mn74\');' + oc + '">' + el.innerHTML + '</button>');
+      MN74B.push(el);   // v75.2: press the real menu button – some have no onclick text to copy
+      grid.push('<button type="button" class="' + (el.classList.contains('on') ? 'on' : '') + '" onclick="hide(\'mn74\');MN74B[' + (MN74B.length - 1) + '].click()">' + el.innerHTML + '</button>');
     }
   });
   flush();
@@ -9376,7 +9381,7 @@ at7histRender = (function (orig) { return function () {
 }; })(at7histRender);
 (function () { var st = document.createElement('style'); st.textContent = '.hc74i{border:1px solid #e5e7eb;border-radius:16px;padding:10px 12px;margin:8px 0;background:#fff}.hc74i.p{opacity:.75}.hc74i b{display:block;font-size:14px}.hc74i small{display:block;color:#64748b;font-size:11.5px}.hc74i p{margin:6px 0 2px;font-size:13px;color:#166534}.hc74i .btn{flex:0 0 auto;margin:0;padding:6px 10px;font-size:12.5px}body.th-dark .hc74i{background:#0f172a;border-color:#1e293b}@media (max-width:1023px){body.office #syncPill:empty{display:none}}'; document.head.appendChild(st); })();
 /* ---------- EMLC clinical review ---------- */
-var CL = {from: '', to: '', code: '', status: 'open', q: '', d: null, sel: {}};
+var CL = {from: '', to: '', code: '', status: 'open', q: '', d: null, sel: {}, mode: 'todo', kind: 'all'};
 var CLF = {
   'Visit type': ['sel', ['New', 'Follow-up']], 'Pregnant': ['sel', ['', 'No', 'Yes']], 'Sex': ['sel', ['Male', 'Female', 'Other']], 'Age (years)': ['num'], 'Age (months)': ['num'],
   'Main complaint': ['txt'], 'Presenting complaints': ['area'], 'Diagnosis': ['area'], 'Doctor notes / advice': ['area'], 'Tests advised': ['txt'], 'Allergies': ['txt'],
@@ -9386,18 +9391,28 @@ var CLF = {
 (function () { var gh = groupHome; groupHome = function () { try { var g = $('homeGrid'); if (g && can('clin_review') && !g.querySelector('[data-c74]')) { var b = document.createElement('div'); b.innerHTML = '<button type="button" data-c74="1" class="mcard c2" onclick="setTab(\'clin\')"><span class="mi">' + SVG('<path d="M9 3h6v4H9zM6 5H5v16h14V5h-1"/><path d="M9 13l2 2 4-4"/>') + '</span><span class="mt"><b>Clinical review (EMLC)</b><small>Check and correct what the MMC doctors and lab technicians entered</small></span><span class="chev">›</span></button>'; g.insertBefore(b.firstChild, g.firstChild); } } catch (e) {} return gh.apply(this, arguments); }; })();
 (function () { var rs = renderSideNav; renderSideNav = function () { rs.apply(this, arguments); try { if (S.role && S.role !== 'unit') nav71('Camps & patients', 'clin', 'clip', 'Clinical review (EMLC)', /Patient register/, can('clin_review')); } catch (e) {} try { ob74(); } catch (e) {} }; })();
 (function () { var st = setTab; setTab = function (t) { st.apply(this, arguments); try { if (t === 'clin' && S.role !== 'unit') clinPage(); } catch (e) {} }; })();
+function emlcOnly() { return !!S.role && S.role !== 'unit' && S.role !== 'state' && can('clin_review') && !can('attention') && !can('data_edit'); }
+function clinMode(m) { CL.mode = m; CL.status = m === 'all' ? 'open' : CL.status; CL.kind = 'all'; CL.d = null; clinPage(); window.scrollTo(0, 0); }
 function clinPage() {
   if (!CL.from) { var y = new Date(); y.setDate(y.getDate() - 1); CL.from = y.toISOString().slice(0, 10); CL.to = today(); }
-  $('clin_out').innerHTML = '<div class="v7h"><div class="hr"><div><h2>🩺 Clinical review (EMLC)</h2><p>Every patient entered by the MMC doctor and lab technician. Check each one, correct what is wrong (the reason and the old value are logged), or send a query to the MMC.</p></div></div></div>' +
-    '<div class="card"><div class="at7bar" style="grid-template-columns:repeat(4,1fr)"><div><label>From</label><input type="date" id="cl_f" value="' + CL.from + '" onchange="CL.from=this.value"></div><div><label>To</label><input type="date" id="cl_t" value="' + CL.to + '" onchange="CL.to=this.value"></div>' +
-    '<div><label>MMC</label><select data-noadv="1" id="cl_m" onchange="CL.code=this.value;clinLoad()"><option value="">All MMCs</option></select></div><div><label>Search</label><input type="text" placeholder="Reg. no., name, diagnosis…" value="' + esc(CL.q) + '" oninput="CL.q=this.value;clearTimeout(CL.t);CL.t=setTimeout(clinRender,250)"></div></div>' +
-    '<div class="row" style="margin-top:8px;gap:8px"><div><button type="button" class="btn full" onclick="clinLoad()">Show</button></div><div><button type="button" class="btn g full" onclick="clinCsv()">⬇ Excel (CSV)</button></div></div>' +
-    '<div class="seg" id="cl_s" style="margin-top:10px;flex-wrap:wrap"></div></div><div id="cl_k"></div><div id="cl_l"><p class="muted">Loading…</p></div>';
+  var todo = CL.mode === 'todo', hr = new Date().getHours();
+  var mmc = '<div><label>MMC</label><select data-noadv="1" id="cl_m" onchange="CL.code=this.value;clinLoad()"><option value="">All MMCs</option></select></div>';
+  var find = '<div><label>Search</label><input type="text" placeholder="Reg. no., name, diagnosis…" value="' + esc(CL.q) + '" oninput="CL.q=this.value;clearTimeout(CL.t);CL.t=setTimeout(clinRender,250)"></div>';
+  var head = todo ? ['🩺 ' + (emlcOnly() ? (hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening') + ' – EMLC' : 'EMLC – needs your action'), 'Only the patient entries that need you are listed, oldest first, from all camp dates. The reason is written on each one.']
+    : ['🩺 All patients (audit)', 'Every patient entered by the MMC doctor and lab technician, for the dates you choose.'];
+  $('clin_out').innerHTML = '<div class="v7h"><div class="hr"><div><h2>' + head[0] + '</h2><p>' + head[1] + '</p></div></div></div>' +
+    '<div class="card">' + (todo ? '<div class="at7bar" style="grid-template-columns:repeat(2,1fr)">' + mmc + find + '</div>'
+      : '<div class="at7bar" style="grid-template-columns:repeat(4,1fr)"><div><label>From</label><input type="date" id="cl_f" value="' + CL.from + '" onchange="CL.from=this.value"></div><div><label>To</label><input type="date" id="cl_t" value="' + CL.to + '" onchange="CL.to=this.value"></div>' + mmc + find + '</div>') +
+    '<div class="row" style="margin-top:8px;gap:8px"><div><button type="button" class="btn full" onclick="clinLoad()">' + (todo ? '⟳ Refresh' : 'Show') + '</button></div><div><button type="button" class="btn g full" onclick="clinCsv()">⬇ Excel (CSV)</button></div></div>' +
+    '<div class="seg wrap74" id="cl_s" style="margin-top:10px"></div>' +
+    '<p style="margin:8px 0 0;text-align:right"><a href="#" onclick="clinMode(\'' + (todo ? 'all' : 'todo') + '\');return false">' + (todo ? 'All patients (audit) ›' : '‹ Back to my action list') + '</a></p></div><div id="cl_k"></div><div id="cl_l"><p class="muted">Loading…</p></div>';
   clinLoad();
 }
 function clinLoad() {
   $('cl_l').innerHTML = '<div class="card"><p class="muted">Loading patients…</p></div>'; CL.sel = {};
-  call('clinList', [S.token, {from: CL.from, to: CL.to, code: CL.code, status: 'all'}], function (d) {
+  var mode = CL.mode;
+  call('clinList', [S.token, {from: CL.from, to: CL.to, code: CL.code, status: mode === 'todo' ? 'queue' : 'all'}], function (d) {
+    if (mode !== CL.mode) return;
     CL.d = d; var m = $('cl_m'); if (m && m.options.length < 2) d.mmcs.sort(function (a, b) { return (a.district + a.reg).localeCompare(b.district + b.reg); }).forEach(function (x) { var o = document.createElement('option'); o.value = x.code; o.textContent = x.reg + ' · ' + x.district; if (x.code === CL.code) o.selected = true; m.appendChild(o); });
     clinRender();
   }, function (e) { $('cl_l').innerHTML = '<div class="card"><p class="err">' + esc(e) + '</p></div>'; });
@@ -9406,12 +9421,28 @@ function clinSt(x) { return x.review === 'Reviewed' ? 'ok' : x.review === 'Corre
 function clinShown() {
   var q = (CL.q || '').toLowerCase();
   return (CL.d ? CL.d.list : []).filter(function (x) {
+    if (CL.d.queue && !clinNeeds(x)) return false;
     if (q && (x.reg + ' ' + x.name + ' ' + x.veh + ' ' + x.f['Diagnosis'] + ' ' + x.f['Main complaint'] + ' ' + x.opd).toLowerCase().indexOf(q) < 0) return false;
+    if (CL.d.queue) return CL.kind === 'all' || x.need === CL.kind;
     var st = clinSt(x); if (CL.status === 'flag') return st === 'open' && x.flags.length; return CL.status === 'all' || CL.status === st;
   });
 }
+/* an entry leaves the action list as soon as the reviewer has dealt with it */
+function clinNeeds(x) { var s = clinSt(x); return x.need === 'error' ? s === 'open' : s === 'query' && x.rby !== 'you'; }
+function clinTodo() {
+  var d = CL.d, c = {all: 0, error: 0, reply: 0, noreply: 0};
+  d.list.filter(clinNeeds).forEach(function (x) { c.all++; c[x.need]++; });
+  $('cl_s').innerHTML = [['all', 'All'], ['reply', '💬 MMC replied'], ['error', '⚠ Possible errors'], ['noreply', '⏳ No reply']].map(function (t) { return '<button type="button" class="' + (CL.kind === t[0] ? 'on' : '') + '" onclick="CL.kind=\'' + t[0] + '\';clinRender()">' + t[1] + ' (' + c[t[0]] + ')</button>'; }).join('');
+  var w = d.queue.waiting;
+  $('cl_k').innerHTML = w ? '<p class="muted" style="margin:8px 4px">' + w + ' query(ies) are waiting for the MMC\'s reply. Nothing to do on them yet; they come here when the MMC replies, or after 3 days without a reply.</p>' : '';
+  var S2 = clinShown(), nsel = Object.keys(CL.sel).filter(function (k) { return CL.sel[k]; }).length;
+  if (!S2.length) { $('cl_l').innerHTML = '<div class="card" style="text-align:center;padding:30px"><div style="font-size:40px">✓</div><b>' + (c.all ? 'Nothing in this group.' : 'Nothing needs your action now.') + '</b><p class="muted">New entries with a possible error, and replies from MMCs, appear here.</p></div>'; return; }
+  $('cl_l').innerHTML = (d.more ? '<p class="muted">Showing the oldest 400 of ' + d.total + '. Finish these and press Refresh for more, or choose one MMC.</p>' : '') +
+    S2.map(function (x) { return clinCard(x, d.list.indexOf(x)); }).join('') +
+    (nsel ? '<div class="albar at7sel"><b>' + nsel + ' chosen</b><button type="button" class="btn b" onclick="clinMarkSel()">✓ Mark chosen reviewed</button><button type="button" class="btn g" onclick="CL.sel={};clinRender()">Clear</button></div>' : '');
+}
 function clinRender() {
-  var d = CL.d; if (!d) return; var L = d.list, c = {all: L.length, open: 0, ok: 0, corr: 0, query: 0, flag: 0};
+  var d = CL.d; if (!d) return; if (d.queue) return clinTodo(); var L = d.list, c = {all: L.length, open: 0, ok: 0, corr: 0, query: 0, flag: 0};
   L.forEach(function (x) { var s = clinSt(x); c[s]++; if (s === 'open' && x.flags.length) c.flag++; });
   $('cl_s').innerHTML = [['open', 'Not reviewed'], ['flag', '⚠ Needs a look'], ['corr', 'Corrected'], ['query', 'Query sent'], ['ok', 'Reviewed'], ['all', 'All']].map(function (t) { return '<button type="button" class="' + (CL.status === t[0] ? 'on' : '') + '" onclick="CL.status=\'' + t[0] + '\';clinRender()">' + t[1] + ' (' + c[t[0]] + ')</button>'; }).join('');
   var pc = c.all ? Math.round((c.ok + c.corr) / c.all * 100) : 0;
@@ -9433,12 +9464,13 @@ function clinCard(x, i) {
     '<div style="flex:1;min-width:0"><div class="mrow" style="align-items:flex-start;gap:8px"><div style="min-width:0"><b style="font-size:15px">' + (x.opd ? 'OPD ' + esc(x.opd) + ' · ' : '') + esc(x.reg) + (x.name ? ' · ' + esc(x.name) : '') + '</b>' +
     '<div class="alm"><span class="chip">' + esc((f['Age (years)'] !== '' ? f['Age (years)'] + ' y' : '') + (f['Age (months)'] ? ' ' + f['Age (months)'] + ' m' : '') + ' · ' + (f['Sex'] || '?')) + '</span>' + (/^y/i.test(f['Pregnant']) ? '<span class="chip">Pregnant</span>' : '') + '<span class="chip">' + esc(x.veh) + '</span><span class="chip">' + esc(dmy(x.date)) + '</span>' + (f['Visit type'] ? '<span class="chip">' + esc(f['Visit type']) + '</span>' : '') + '</div></div>' +
     '<span class="cl74s" style="color:' + stc[1] + ';border-color:' + stc[1] + '">' + stc[0] + '</span></div>' +
-    (x.flags.length ? '<div style="margin:6px 0">' + x.flags.map(function (t) { return '<span class="chip hi">⚠ ' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
+    (x.need ? '<div class="why74"><b>Why this is here</b><ul>' + x.reasons.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' + (x.query ? '<div class="qa74"><span>Your query</span>' + esc(x.query) + '</div>' : '') + (x.reply ? '<div class="qa74 r"><span>MMC reply</span>' + esc(x.reply) + '</div>' : '') + '</div>'
+      : x.flags.length ? '<div style="margin:6px 0">' + x.flags.map(function (t) { return '<span class="chip hi">⚠ ' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
     '<div class="cl74g"><div><h4>Doctor' + (x.mo ? ' – ' + esc(x.mo) : '') + '</h4>' + row('Complaint', [f['Main complaint'], f['Presenting complaints']].filter(String).join(' – ')) + row('Diagnosis', f['Diagnosis'] || '— not entered') + row('Vitals', vit) + row('Allergies', f['Allergies']) + row('Advice', f['Doctor notes / advice']) + row('Medicines', x.meds) + row('Tests advised', f['Tests advised']) +
       row('Referral', /^y/i.test(f['Referred']) ? 'Yes – ' + [f['Referred to'], f['Referral reason'], f['Referral urgency']].filter(String).join(' · ') : '') + row('Follow-up', /^y/i.test(f['Follow-up needed']) ? 'Yes' : '') + '</div>' +
     '<div><h4>Lab' + (x.labBy ? ' – ' + esc(x.labBy) : '') + '</h4>' + (x.labs.length ? '<table class="d cl74t">' + x.labs.map(function (l) { return '<tr><td>' + esc(l.test) + '</td><td><b>' + esc(l.result) + '</b> ' + esc(l.unit) + '</td></tr>'; }).join('') + '</table>' : '<p class="muted" style="margin:4px 0">No lab tests</p>') + (x.testsNotDone ? row('Not done', x.testsNotDone) : '') + '</div></div>' +
-    (x.review ? '<p class="muted" style="font-size:12px;margin:6px 0 0">' + esc(x.review) + ' by ' + esc(x.rby) + ' · ' + esc(x.rat) + (x.remark ? ' – “' + esc(x.remark) + '”' : '') + (x.changes ? ' · ' + x.changes + ' change(s)' : '') + '</p>' : '') +
-    (ed ? '<div class="ala">' + (st !== 'ok' && st !== 'corr' ? '<button type="button" class="btn b" onclick="clinOk(' + i + ')">✓ Correct – reviewed</button>' : '<button type="button" class="btn g" onclick="clinUndo(' + i + ')">↺ Review again</button>') + '<button type="button" class="btn g" onclick="clinEdit(' + i + ')">✎ Correct the entries</button><button type="button" class="btn g" onclick="clinAsk(' + i + ')">✉ Query to MMC</button></div>' : '') +
+    (x.review && !x.need ? '<p class="muted" style="font-size:12px;margin:6px 0 0">' + esc(x.review) + ' by ' + esc(x.rby) + ' · ' + esc(x.rat) + (x.remark ? ' – “' + esc(x.remark) + '”' : '') + (x.changes ? ' · ' + x.changes + ' change(s)' : '') + '</p>' : '') +
+    (ed ? '<div class="ala">' + (st !== 'ok' && st !== 'corr' ? '<button type="button" class="btn b" onclick="clinOk(' + i + ')">' + (x.need === 'reply' ? '✓ Reply accepted – close' : x.need ? '✓ Entry is right – close' : '✓ Correct – reviewed') + '</button>' : '<button type="button" class="btn g" onclick="clinUndo(' + i + ')">↺ Review again</button>') + '<button type="button" class="btn g" onclick="clinEdit(' + i + ')">✎ Correct the entries</button><button type="button" class="btn g" onclick="clinAsk(' + i + ')">' + (x.need === 'reply' ? '✉ Ask again' : x.need === 'noreply' ? '✉ Remind MMC' : '✉ Query to MMC') + '</button></div>' : '') +
     '</div></div></div>';
 }
 function clinOk(i) { var x = CL.d.list[i]; call('clinMark', [S.token, [{id: x.id, reg: x.reg}], 'ok', ''], function () { x.review = 'Reviewed'; x.rby = 'you'; x.rat = 'now'; x.remark = 'Checked – correct'; clinRender(); toast('Reviewed ✓'); }, function (m) { toast(m); }); }
@@ -9449,7 +9481,7 @@ function clinMarkSel() {
 }
 function clinAsk(i) {
   var x = CL.d.list[i];
-  m74('<h2 style="margin-top:0">✉ Query to ' + esc(x.veh) + '</h2><p class="muted">Patient ' + esc(x.reg) + ' · camp ' + esc(dmy(x.date)) + '. It shows on the MMC phone; their reply comes to Needs attention.</p><textarea id="cq74" rows="4">Please check patient ' + esc(x.reg) + ' (camp ' + esc(dmy(x.date)) + '): ' + esc(x.flags.join('; ')) + '</textarea>' +
+  m74('<h2 style="margin-top:0">✉ Query to ' + esc(x.veh) + '</h2><p class="muted">Patient ' + esc(x.reg) + ' · camp ' + esc(dmy(x.date)) + '. It shows on the MMC phone; their reply comes back to this list.</p><textarea id="cq74" rows="4">Please check patient ' + esc(x.reg) + ' (camp ' + esc(dmy(x.date)) + '): ' + esc(x.flags.join('; ')) + '</textarea>' +
     '<div class="row" style="gap:8px;margin-top:8px"><div><button type="button" class="btn full" onclick="clinAskGo(' + i + ')">Send</button></div><div><button type="button" class="btn g full" onclick="hide(\'m74\')">Cancel</button></div></div><p id="cq74m"></p>');
 }
 function clinAskGo(i) { var x = CL.d.list[i], t = $('cq74').value; call('clinQuery', [S.token, x.id, x.reg, t], function () { hide('m74'); x.review = 'Query sent'; x.remark = t; x.rby = 'you'; x.rat = 'now'; clinRender(); toast('Query sent to ' + x.veh + ' ✓'); }, function (m) { $('cq74m').innerHTML = '<span class="err">' + esc(m) + '</span>'; }); }
@@ -9485,6 +9517,21 @@ function clinCsv() {
 (function () { var st = document.createElement('style'); st.textContent = '.cl74.fl{border-left:4px solid #f59e0b}.cl74.sel{outline:2px solid #10b981}.cl74s{flex:0 0 auto;font-size:11.5px;font-weight:800;border:1.5px solid;border-radius:20px;padding:3px 9px;white-space:nowrap}' +
   '.cl74g{display:grid;grid-template-columns:3fr 2fr;gap:14px;margin-top:8px}.cl74g h4{margin:0 0 4px;font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:#64748b}.cl74r{display:flex;gap:8px;font-size:13.5px;padding:3px 0;border-bottom:1px dashed #eef2f7}.cl74r span{flex:0 0 92px;color:#64748b;font-size:12px}.cl74r div{flex:1;min-width:0;white-space:pre-wrap}' +
   '.cl74t td{font-size:13px;padding:4px 6px}.cl74e{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 10px}@media (max-width:700px){.cl74g{grid-template-columns:1fr}.cl74e{grid-template-columns:1fr 1fr}body.office .cl74t{display:table;white-space:normal}}'; document.head.appendChild(st); })();
+
+setTab = (function (orig) { return function (t) { if (t === 'dash' && emlcOnly()) t = 'clin'; return orig.call(this, t); }; })(setTab);
+renderSideNav = (function (orig) { return function () {
+  var r = orig.apply(this, arguments);
+  try {
+    if (emlcOnly()) {
+      [].slice.call(document.querySelectorAll('#sideNav button')).forEach(function (b) { if (/setTab\('dash'\)/.test(b.getAttribute('onclick') || '')) b.remove(); });
+      var h = document.querySelector('#ob74 button'); if (h && /setTab\('dash'\)/.test(h.getAttribute('onclick'))) h.remove();
+      if (CUR === 'dash') setTimeout(function () { if (emlcOnly() && CUR === 'dash') setTab('clin'); }, 0);
+    }
+  } catch (e) {}
+  return r;
+}; })(renderSideNav);
+(function () { var st = document.createElement('style'); st.textContent = '.why74{margin:8px 0;padding:8px 12px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;font-size:13.5px}.why74 b{font-size:11.5px;letter-spacing:.4px;text-transform:uppercase}.why74 ul{margin:4px 0 0;padding-left:18px}.why74 li{margin:2px 0}.qa74{margin-top:6px;padding:6px 8px;border-radius:8px;background:#fff;white-space:pre-wrap;color:#0f172a}.qa74 span{display:block;font-size:11px;font-weight:800;color:#64748b}.qa74.r{border-left:3px solid #10b981}' +
+  '.seg.wrap74{display:flex;flex-wrap:wrap}.seg.wrap74 button{flex:1 1 auto}body.th-dark .why74{background:#431407;border-color:#7c2d12;color:#fed7aa}body.th-dark .qa74{background:#0f172a;color:#e2e8f0}'; document.head.appendChild(st); })();
 
 /* ---------- secondary backup card (State Office admin) ---------- */
 admCards = (function (orig) { return function () {
@@ -11405,8 +11452,8 @@ function campAsk() {
     '<button type="button" class="ask9 b" onclick="campPast()"><i>🗓</i><span><b>Past camp (Late entry)</b><small>A camp of an earlier day, from the OPD register</small></span></button>' +
     (n ? '<p class="ask9n">The portal already has <b>' + n + ' camp' + (n > 1 ? 's' : '') + '</b> submitted with today\'s date for this MMC. If that is not right, tell the State Office before entering another.</p>' : ''));
 }
-function campToday() { hide('m74'); setTab(roleHome()); }
-function campPast() { hide('m74'); setTab('late'); window.scrollTo(0, 0); }
+function campToday() { if ($('m74')) hide('m74'); setTab(roleHome()); }
+function campPast() { if ($('m74')) hide('m74'); setTab('late'); leRender(); window.scrollTo(0, 0); }
 /* the camp number on a phone follows what the portal really has for today */
 function campNoHeal() {
   if (S.role !== 'unit' || !S.veh || !R || R._stale || outList().length) return;
@@ -11418,6 +11465,461 @@ function campNoHeal() {
 }
 subRefresh = function () { if (S.role !== 'unit' || !S.token || !online()) return; call('submitState', [S.token], function (r) { if (S.lists) { S.lists.v62 = S.lists.v62 || {}; S.lists.v62.subState = r; } try { campNoHeal(); renderToday(); } catch (e) {} }, function () {}); };
 (function () { var st = document.createElement('style'); st.textContent = '.ask9{display:flex;gap:14px;align-items:center;width:100%;text-align:left;border:2px solid;border-radius:18px;padding:18px 16px;margin:10px 0;font:inherit;cursor:pointer;min-height:92px}.ask9 i{font-style:normal;font-size:34px}.ask9 b{display:block;font-size:18px}.ask9 small{display:block;font-size:13.5px;color:#475569;margin-top:3px}.ask9.a{background:#ecfdf5;border-color:#0a7a42;color:#065f46}.ask9.b{background:#eef4ff;border-color:#1b4b9b;color:#1b4b9b}.ask9n{background:#fffbeb;border:1px solid #fde68a;color:#78350f;border-radius:12px;padding:10px 12px;font-size:13.5px}'; document.head.appendChild(st); })();
+
+/* =================== v74.1: screen fixes before the state-wide rollout =================== */
+(function () {
+  var APP741 = 'v76';
+  var css = document.createElement('style');
+  css.textContent = [
+    /* live board filters on the dark background */
+    '#dashLive .bdfil select,body .bdwrap .bdfil select{background:#0f172a!important;color:#f8fafc!important;border:1px solid #475569!important}#dashLive .bdfil option{background:#0f172a;color:#f8fafc}',
+    '#syncPill:empty{display:none}.dup74{display:none!important}.rolebar .rt b{white-space:normal!important}',
+    '.sng.mo74{cursor:pointer;display:flex;justify-content:space-between}.nh74{display:none!important}',
+    '.hs74{text-align:center;font-size:12px;color:#64748b;margin:10px 0 4px}',
+    '#p_more74{margin:8px 0;border:1px solid var(--line,#e5e7eb);border-radius:14px;padding:0 12px}#p_more74 summary{cursor:pointer;font-weight:700;padding:11px 0;font-size:14px}#p_more74[open]{padding-bottom:10px}',
+    '@media (max-width:700px){',
+    '.v7h .hr{flex-wrap:wrap}.v7h .hr>div:first-child{flex:1 1 100%!important}',
+    '.tv .seg{flex-wrap:wrap;overflow:visible}.tv .seg button{flex:1 1 auto}',
+    'input:has(+ .dfb){font-size:14px!important;padding-left:8px!important;padding-right:2px!important}',
+    '.blbar{position:static!important}',
+    '#v_govt input[type=checkbox]{width:24px!important;height:24px!important}',
+    '.appbar .sync,.appbar .who span{font-size:12px!important}.appbar .ib span{font-size:11px!important}#bnav button{font-size:12px!important}#ob74 button{font-size:11.5px!important}',
+    'body .chip,body .v7tag,body .h72s,body button .t{font-size:12px!important}',
+    '}'
+  ].join('');
+  document.head.appendChild(css);
+
+  /* one title per screen */
+  function oneTitle() {
+    var t = document.querySelector('.rolebar .rt b'); if (!t || !t.offsetParent) return;
+    var clean = function (s) { return String(s || '').replace(/[^A-Za-z0-9&]+/g, '').toLowerCase(); };
+    var name = clean(t.textContent);
+    [].slice.call(document.querySelectorAll('.tv:not(.hidden) .card h2')).forEach(function (h) { if (clean(h.textContent) === name) h.classList.add('dup74'); });
+  }
+  /* the Admin group of the office menu stays folded until it is needed */
+  function foldSide() {
+    var nav = $('sideNav'); if (!nav) return;
+    var head = [].slice.call(nav.children).filter(function (e) { return e.classList.contains('sng') && /^Admin/.test(e.textContent); })[0]; if (!head) return;
+    var L = [], e = head.nextElementSibling;
+    while (e && !e.classList.contains('sng') && !e.classList.contains('snout')) { L.push(e); e = e.nextElementSibling; }
+    var open = window.MORE74 || L.some(function (x) { return x.classList.contains('on'); });
+    head.classList.add('mo74'); head.textContent = 'Admin & settings ' + (open ? '▾' : '▸');
+    head.onclick = function () { window.MORE74 = !open; foldSide(); };
+    L.forEach(function (x) { x.classList.toggle('nh74', !open); });
+  }
+  window.FOLD741 = foldSide;
+  renderSideNav = (function (orig) { return function () { var r = orig.apply(this, arguments); try { foldSide(); } catch (e) {} return r; }; })(renderSideNav);
+  mn74 = (function (orig) { return function () {
+    orig.apply(this, arguments);
+    try {
+      [].slice.call(document.querySelectorAll('#mn74 .mg74')).forEach(function (h) {
+        if (!/^Admin/.test(h.textContent)) return;
+        var g = h.nextElementSibling; if (!g) return; var open = false;
+        var draw = function () { h.textContent = 'Admin & settings ' + (open ? '▾' : '▸ tap to show'); g.classList.toggle('nh74', !open); };
+        h.style.cursor = 'pointer'; h.onclick = function () { open = !open; draw(); }; draw();
+      });
+    } catch (e) {}
+  }; })(mn74);
+
+  /* MMC phone: staff log out sits in the Menu, not next to Reports where it is tapped by mistake */
+  bnav = (function (orig) { return function () {
+    orig.apply(this, arguments);
+    var el = $('bnav'); if (!el) return;
+    [].slice.call(el.children).forEach(function (b) { if (/staffLogout/.test(b.getAttribute('onclick') || '')) b.remove(); });
+  }; })(bnav);
+  menu72 = (function (orig) { return function () {
+    orig.apply(this, arguments);
+    try {
+      var me = whoNow(), card = document.querySelector('#menu72s .card'); if (!me || !card) return;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn g full'; b.style.cssText = 'margin-top:12px';
+      b.textContent = '👤 Log out ' + (me.name || 'staff member') + ' (staff)'; b.onclick = function () { hide('menu72s'); staffLogout(); };
+      var g = card.querySelector('.mn72'); if (g) g.insertAdjacentElement('afterend', b); else card.appendChild(b);
+    } catch (e) {}
+  }; })(menu72);
+
+  /* MMC home: camp button first, then the indent reminder; last-sent time and version at the bottom */
+  function homeTidy() {
+    if (S.role !== 'unit') return;
+    var n = $('idr64'), c = document.querySelector('#dashView .cta72'); if (n && c) c.insertAdjacentElement('afterend', n);
+    var d = $('dashView'); if (!d) return;
+    var f = $('hs74'); if (!f) { f = document.createElement('p'); f.id = 'hs74'; f.className = 'hs74'; d.appendChild(f); }
+    var at = load('mmc_sentAt'), left = typeof outList === 'function' ? outList().length : 0;
+    f.textContent = (left ? left + ' item(s) still to send' : at ? 'Nothing waiting to send · checked ' + at : 'Nothing sent yet') + ' · App ' + APP741;
+  }
+  renderToday = (function (orig) { return function () { var r = orig.apply(this, arguments); try { homeTidy(); setTimeout(homeTidy, 600); } catch (e) {} return r; }; })(renderToday);
+  pill = (function (orig) { return function () {
+    orig.apply(this, arguments);
+    try { var p = $('syncPill'); if (S.role === 'unit' && p && /Online/.test(p.textContent)) { store('mmc_sentAt', new Date().toLocaleString('en-IN', {day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'})); } } catch (e) {}
+  }; })(pill);
+  setTab = (function (orig) { return function () { var r = orig.apply(this, arguments); try { oneTitle(); setTimeout(oneTitle, 700); setTimeout(oneTitle, 2500); if (CUR === 'dash') homeTidy(); } catch (e) {} return r; }; })(setTab);
+
+  /* patient form: contact details folded away unless filled or made mandatory in Rules */
+  function foldContact() {
+    var mob = $('p_mob'), em = $('p_email'); if (!mob || !em) return null;
+    var d = $('p_more74'); if (d) return d;
+    var first = mob.previousElementSibling; if (!first || first.tagName !== 'LABEL') return null;
+    d = document.createElement('details'); d.id = 'p_more74'; d.innerHTML = '<summary>＋ Mobile, address, email (optional)</summary>';
+    first.parentNode.insertBefore(d, first);
+    var x = first;
+    while (x) { var nx = x.nextElementSibling; d.appendChild(x); if (x === em) break; x = nx; }
+    return d;
+  }
+  function foldState() {
+    var d = foldContact(); if (!d) return;
+    var need = rq('req_p_mobile') || rq('req_p_address'), filled = ['p_mob', 'p_addr', 'p_email'].some(function (i) { return $(i) && $(i).value; });
+    d.querySelector('summary').textContent = need ? 'Mobile, address, email' : filled ? 'Mobile, address, email (filled)' : '＋ Mobile, address, email (optional)';
+    d.open = need || filled;
+  }
+  openPatient = (function (orig) { return function () { var r = orig.apply(this, arguments); try { foldState(); } catch (e) {} return r; }; })(openPatient);
+  var h = $('p_hist'); if (h && window.MutationObserver) new MutationObserver(function () { try { foldState(); } catch (e) {} }).observe(h, {childList: true});
+})();
+
+/* =================== v75.1: unfinished earlier camps – phone =================== */
+/* the phone's own copy is compared with the submitted report; if it is already there, the warning goes away by itself */
+var STCK = {t: {}, busy: false};
+function staleSend(x) { var d = JSON.parse(JSON.stringify(x)); delete d.photo; delete d.photo2; delete d._stale; d._done = doneIds().filter(function (i) { return i !== String(x._id); }); return d; }
+function staleGone(id, r, say) {
+  doneAdd(id); staleKeep(staleList().filter(function (y) { return y._id !== id; })); renderToday();
+  if (say) toast(r.missing ? 'This camp is already submitted. ' + r.missing + ' patient(s) found only on this phone were sent to the State Office to add.' : 'This camp is already in the portal ✓ Nothing to submit.');
+}
+function staleVerify() {
+  if (S.role !== 'unit' || !S.token || !online() || STCK.busy || (R && R._stale)) return;
+  var x = staleList().filter(function (y) { return Date.now() - (STCK.t[y._id] || 0) > 600000; })[0]; if (!x) return;
+  STCK.busy = true; STCK.t[x._id] = Date.now();
+  call('staleCheck', [S.token, staleSend(x)], function (r) {
+    STCK.busy = false;
+    if (r.done) staleGone(x._id, r, true);
+    else if (r.draft && r.draft._id && !(R && R._stale)) { var ph = x.photo, ph2 = x.photo2; if (ph) r.draft.photo = ph; if (ph2) r.draft.photo2 = ph2; staleKeep(staleList().filter(function (y) { return y._id !== x._id && y._id !== r.draft._id; })); staleAdd(r.draft); STCK.t[r.draft._id] = Date.now(); renderToday(); }
+    setTimeout(staleVerify, 1500);
+  }, function () { STCK.busy = false; });
+}
+subRefresh = (function (o) { return function () { var r = o.apply(this, arguments); setTimeout(staleVerify, 1200); return r; }; })(subRefresh);
+setInterval(function () { try { if (S.role === 'unit' && staleList().length) subRefresh(); } catch (e) {} }, 60000);
+function subAsk(date, n) {
+  var L = n ? ['No network at the camp', 'Forgot to submit', 'Phone or battery problem', 'Lab / medicine entry was pending'] : ['No camp – opened by mistake', 'No network at the camp'];
+  m74('<h2 style="margin-top:0">Ask the State Office</h2><p>Camp of <b>' + esc(dmy(date)) + '</b>' + (n ? ' · ' + n + ' patient' + (n > 1 ? 's' : '') : '') + '. Why was it not submitted that day?</p><div class="sb75r">' +
+    L.map(function (t, i) { return '<label><input type="radio" name="sb75" value="' + esc(t) + '"' + (i ? '' : ' checked') + '> ' + esc(t) + '</label>'; }).join('') + '</div><label>Anything else (optional)</label><input type="text" id="sb75n" maxlength="100">' +
+    '<div class="row" style="gap:8px;margin-top:12px"><div><button type="button" class="btn full" id="sb75y" onclick="subAskGo(\'' + esc(date) + '\')">Send request</button></div><div><button type="button" class="btn g full" onclick="hide(\'m74\')">Cancel</button></div></div><p id="sb75m" class="muted"></p>');
+}
+function subAskGo(date) {
+  var c = document.querySelector('input[name=sb75]:checked'), note = (c ? c.value : '') + ($('sb75n').value.trim() ? ' – ' + $('sb75n').value.trim() : ''), x = staleList().filter(function (y) { return y.camp_date === date; })[0];
+  $('sb75y').disabled = true; $('sb75m').textContent = 'Checking the portal and sending…';
+  call('requestSubmitOpen', [S.token, date, note, x ? staleSend(x) : null], function (r) {
+    hide('m74'); if (r.done) { if (x) staleGone(x._id, r, true); subRefresh(); return; }
+    var ss = subSt(); ss.req = ss.req || {}; ss.req[date] = {at: r.at || '', note: note}; if (S.lists) { S.lists.v62 = S.lists.v62 || {}; S.lists.v62.subState = ss; } renderToday(); toast('Request received by the portal ✓ ' + (r.at || '').slice(11));
+  }, function (m) { $('sb75y').disabled = false; $('sb75m').innerHTML = '<span class="err">Not sent: ' + esc(m) + '</span>'; });
+}
+
+/* =================== v75.1: tracker of unfinished camps – office =================== */
+var SB = {d: null, f: 'all', q: ''};
+var SBT = {asked: ['MMC is asking', '#b91c1c', 'The MMC asked for permission to submit.'], part: ['Patients missing', '#b45309', ''], open: ['Not submitted', '#b45309', 'The MMC has not submitted and has not asked.'], allowed: ['Waiting for MMC', '#1d4ed8', '']};
+function subPage() {
+  $('subs_out').innerHTML = '<div class="v7h"><div class="hr"><div><h2>Unfinished camps</h2><p>Camps of earlier days that are not complete, what is stopping each one, and the button that finishes it. Copies already in the portal are closed automatically.</p></div></div></div>' +
+    '<div class="card"><div class="seg wrap74" id="sb_f"></div><div class="row" style="margin-top:8px;gap:8px"><div><input type="text" placeholder="Search MMC, district, date…" oninput="SB.q=this.value;subDraw()" value="' + esc(SB.q) + '"></div><div style="flex:0 0 auto"><button type="button" class="btn g" onclick="subLoad()">⟳ Refresh</button></div></div></div><div id="sb_l"></div>';
+  subLoad();
+}
+function subLoad() { $('sb_l').innerHTML = '<div class="card"><p class="muted">Loading…</p></div>'; call('subTrack', [S.token], function (d) { SB.d = d; subDraw(); renderSideNav(); }, function (m) { $('sb_l').innerHTML = '<div class="card"><p class="err">' + esc(m) + '</p></div>'; }); }
+function subDraw() {
+  var d = SB.d; if (!d || !$('sb_l')) return; var n = {all: d.rows.length, asked: 0, part: 0, open: 0, allowed: 0}; d.rows.forEach(function (x) { n[x.st]++; });
+  $('sb_f').innerHTML = [['all', 'All'], ['asked', 'MMC is asking'], ['part', 'Patients missing'], ['open', 'Not submitted'], ['allowed', 'Waiting for MMC'], ['log', 'Finished']].map(function (t) { return '<button type="button" class="' + (SB.f === t[0] ? 'on' : '') + '" onclick="SB.f=\'' + t[0] + '\';subDraw()">' + t[1] + ' (' + (t[0] === 'log' ? d.log.length : n[t[0]]) + ')</button>'; }).join('');
+  var q = SB.q.toLowerCase(), has = function (s) { return !q || s.toLowerCase().indexOf(q) > -1; };
+  if (SB.f === 'log') { var G = d.log.filter(function (x) { return has(x.reg + ' ' + dmy(x.date) + ' ' + x.what); }); $('sb_l').innerHTML = '<div class="card">' + (G.length ? G.map(function (x) { return '<div class="sb75l"><b>' + esc(x.reg) + ' · camp ' + esc(dmy(x.date)) + '</b><span>' + esc(x.what) + '</span><small>' + esc(x.note) + '<br>' + esc(x.by) + ' · ' + esc(x.at) + '</small></div>'; }).join('') : '<p class="muted">Nothing in the last 14 days.</p>') + '</div>'; return; }
+  var L = d.rows.filter(function (x) { return (SB.f === 'all' || x.st === SB.f) && has(x.reg + ' ' + x.district + ' ' + dmy(x.date) + ' ' + x.place); });
+  $('sb_l').innerHTML = L.length ? L.map(function (x) {
+    var i = d.rows.indexOf(x), T = SBT[x.st], why = x.st === 'part' ? x.inN + ' of ' + x.n + ' patients are in the submitted report. ' + x.miss.length + ' are only in the second phone\'s copy.' : x.st === 'allowed' ? 'Allowed until ' + dmy(x.until) + '. The MMC must open it on the phone and submit.' : x.id ? T[2] : 'The entries are still only on the MMC phone.';
+    var b = function (h, t, c) { return '<button type="button" class="btn ' + (c || 'g') + '" onclick="subDo(' + i + ',\'' + h + '\')">' + t + '</button>'; };
+    return '<div class="card sb75" style="border-left:5px solid ' + T[1] + '"><div class="mrow" style="align-items:flex-start"><div><b style="font-size:16px">' + esc(x.reg) + '</b> <span class="muted">' + esc(x.district) + '</span><br>Camp of <b>' + esc(dmy(x.date)) + '</b> · ' + x.days + ' day' + (x.days === 1 ? '' : 's') + ' ago' + (x.n != null ? ' · ' + x.n + ' patients' : '') + (x.place ? '<br><small>' + esc(x.place) + '</small>' : '') + '</div><span class="cl74s" style="color:' + T[1] + ';border-color:' + T[1] + '">' + T[0] + '</span></div>' +
+      '<div class="why74"><b>What is stopping it</b><br>' + esc(why) + (x.req ? '<div class="qa74"><span>Asked ' + esc(x.req.at.replace(/^(\d+)-(\d+)-(\d+)/, '$3/$2/$1')) + '</span>' + esc(x.req.note || '–') + '</div>' : '') + '</div>' +
+      '<small class="muted">In the portal for this date: ' + (x.camps.length ? x.camps.map(function (c) { return esc(c.id) + ' (' + c.n + ' patients, sent ' + esc(c.at) + ')'; }).join('; ') : 'no camp') + (x.at ? '<br>Last change in this copy: ' + esc(x.at) : '') + (x.st !== 'part' && x.need.length && x.id ? '<br>Not filled: ' + esc(x.need.join(', ')) : '') + '</small>' +
+      (x.miss.length && x.st === 'part' ? '<details style="margin-top:6px"><summary>Missing patients (' + x.miss.length + ')</summary>' + x.miss.map(esc).join('<br>') + '</details>' : '') +
+      (d.canAct ? '<div class="ala">' + (x.st === 'part' ? (d.canEdit ? b('add', '＋ Add the ' + x.miss.length + ' missing', 'b') : '') : (x.id && x.n && d.canEdit ? b('submit', '✓ Submit for the MMC', 'b') : '') + (x.st !== 'allowed' ? b('allow', 'Allow MMC to submit', x.id && x.n && d.canEdit ? 'g' : 'b') : '')) + b('close', 'Close – nothing to submit') + '</div>' : '') + '</div>';
+  }).join('') : '<div class="card" style="text-align:center;padding:30px"><div style="font-size:40px">✓</div><b>No unfinished camps here.</b></div>';
+}
+var SBX = null;
+function subDo(i, how) {
+  var x = SB.d.rows[i]; SBX = {x: x, how: how};
+  var T = {submit: ['Submit the camp for ' + x.reg + '?', x.n + ' patients entered by the MMC are saved as the report of ' + dmy(x.date) + '.' + (x.need.length ? ' Not filled: ' + x.need.join(', ') + '.' : '') + ' Camp photos can be added later.', 'Completed by the State Office from the MMC\'s entries'], add: ['Add ' + x.miss.length + ' missing patients?', 'They go into the submitted report ' + x.campId + '. No second camp is made.', 'Left out when the report was submitted'], allow: ['Allow ' + x.reg + ' to submit?', 'The MMC can submit the camp of ' + dmy(x.date) + ' for the next 2 days.', ''], close: ['Close without submitting?', (x.n ? x.n + ' patients of this copy will NOT be counted. ' : '') + 'The entries stay in the Drafts sheet.', 'Already submitted / opened by mistake']}[how];
+  m74('<h2 style="margin-top:0">' + esc(T[0]) + '</h2><p>' + esc(T[1]) + '</p><label>' + (how === 'allow' ? 'Note to the MMC (optional)' : 'Reason (kept in the log)') + '</label><input type="text" id="sbx_r" value="' + esc(T[2]) + '"><div class="row" style="gap:8px;margin-top:12px"><div><button type="button" class="btn full" id="sbx_y" onclick="subDoGo()">Confirm</button></div><div><button type="button" class="btn g full" onclick="hide(\'m74\')">Cancel</button></div></div><p id="sbx_m" class="muted"></p>');
+}
+function subDoGo() {
+  var x = SBX.x, how = SBX.how, r = $('sbx_r').value.trim(); if (how !== 'allow' && r.length < 5) { $('sbx_m').innerHTML = '<span class="err">Write the reason (at least 5 letters).</span>'; return; }
+  $('sbx_y').disabled = true; $('sbx_m').textContent = 'Saving…';
+  var ok = function () { hide('m74'); toast(how === 'allow' ? 'Allowed ✓ The MMC sees it on the phone' : 'Finished ✓'); if (CUR === 'subs') subLoad(); else if (CUR === 'alert') alLoad(); }, bad = function (m) { $('sbx_y').disabled = false; $('sbx_m').innerHTML = '<span class="err">' + esc(m) + '</span>'; };
+  if (how === 'allow') call('allowSubmit', [S.token, x.code, x.date, true, r], ok, bad); else call('subFinish', [S.token, x.code, x.date, x.id, how, r], ok, bad);
+}
+alAllow = function (i, yes) {
+  var x = AL.d.items[i];
+  m74('<h2 style="margin-top:0">' + (yes ? 'Allow ' : 'Refuse ') + esc(x.reg) + '?</h2><p>Camp of ' + esc(dmy(x.allowSub)) + '.</p><label>Note to the MMC (optional)</label><input type="text" id="ala_n"><div class="row" style="gap:8px;margin-top:12px"><div><button type="button" class="btn full" id="ala_y">' + (yes ? 'Allow for 2 days' : 'Refuse') + '</button></div><div><button type="button" class="btn g full" onclick="hide(\'m74\')">Cancel</button></div></div><p id="ala_m"></p>');
+  $('ala_y').onclick = function () { $('ala_y').disabled = true; call('allowSubmit', [S.token, x.code, x.allowSub, !!yes, $('ala_n').value.trim()], function () { hide('m74'); toast(yes ? 'Allowed ✓ The MMC can submit for 2 days' : 'Refused'); alLoad(); }, function (m) { $('ala_y').disabled = false; $('ala_m').innerHTML = '<span class="err">' + esc(m) + '</span>'; }); };
+};
+alOpen = (function (o) { return function (i) { var x = AL.d.items[i]; if (x && x.tab === 'subs') { SB.f = 'all'; SB.q = x.reg; setTab('subs'); return; } return o.apply(this, arguments); }; })(alOpen);
+
+/* =================== v75.1: passwords and PINs – super admin =================== */
+var CR = {d: null, t: 'logins', q: '', show: {}};
+function crOk() { return S.role === 'state' && !S.test && can('settings') && can('users'); }
+function crPage() {
+  CR.d = null; CR.show = {};
+  $('creds_out').innerHTML = '<div class="v7h"><div class="hr"><div><h2>Passwords &amp; PINs</h2><p>Every login and staff member. Only the State Office super admin can open this, and each opening is written in the admin log.</p></div></div></div>' +
+    '<div class="card" style="max-width:460px"><label>Your own password</label><input type="password" id="cr_p" autocomplete="off" onkeydown="if(event.key===\'Enter\')crOpen()"><button type="button" class="btn full" style="margin-top:10px" onclick="crOpen()">Open the list</button><p id="cr_m" class="err"></p></div>';
+}
+function crOpen() { $('cr_m').textContent = ''; call('credList', [S.token, $('cr_p').value], function (d) { CR.d = d; crDraw(); }, function (m) { $('cr_m').textContent = m; }); }
+function crRows() { return CR.d[CR.t].map(function (x) { return CR.t === 'logins' ? {k: x.user, a: x.user, b: x.who || x.role, x: x} : CR.t === 'mmc' ? {k: x.code, a: x.who, b: 'MMC login PIN', x: x} : {k: x.gid + '|' + x.name, a: x.name, b: [x.gid, x.pos, x.who].filter(Boolean).join(' · '), x: x}; }); }
+function crDraw() {
+  if (!CR.d || !$('creds_out')) return;
+  var q = CR.q.toLowerCase(), L = crRows().filter(function (r) { return !q || (r.a + ' ' + r.b).toLowerCase().indexOf(q) > -1; }), un = crRows().filter(function (r) { return r.x.set && !r.x.pw; }).length;
+  $('creds_out').innerHTML = '<div class="card"><div class="mrow"><h2 style="margin:0">Passwords &amp; PINs</h2><button type="button" class="btn g" onclick="crPage()">🔒 Lock</button></div><div class="seg wrap74" style="margin:10px 0">' + [['logins', 'Logins – password'], ['mmc', 'MMC – login PIN'], ['staff', 'Staff – PIN']].map(function (t) { return '<button type="button" class="' + (CR.t === t[0] ? 'on' : '') + '" onclick="CR.t=\'' + t[0] + '\';CR.q=\'\';crDraw()">' + t[1] + ' (' + CR.d[t[0]].length + ')</button>'; }).join('') + '</div>' +
+    '<input type="text" id="cr_q" placeholder="Search name, GID, MMC…" value="' + esc(CR.q) + '" oninput="CR.q=this.value;crDraw();var e=$(\'cr_q\');e.focus();e.setSelectionRange(e.value.length,e.value.length)">' +
+    (un ? '<p class="muted">' + un + ' were set before this update. Those are stored one-way and cannot be read by anyone. Use "Set new" to have one you can see.</p>' : '') + '</div><div class="card">' +
+    (L.length ? L.map(function (r) { var x = r.x, id = CR.t + r.k, val = x.pw ? (CR.show[id] ? '<code>' + esc(x.pw) + '</code>' : '••••••') : x.set ? '<small class="muted">set earlier, not readable</small>' : '<small class="muted">not set</small>', i = CR.d[CR.t].indexOf(x);
+      return '<div class="cr75"><div><b>' + esc(r.a) + '</b><small>' + esc(r.b) + (x.on === false ? ' · switched off' : '') + (x.must ? ' · must change at next login' : '') + '</small></div><div class="v">' + val + '</div><div class="a">' + (x.pw ? '<button type="button" class="btn g" onclick="CR.show[\'' + esc(id.replace(/['\\]/g, '')) + '\']=!CR.show[\'' + esc(id.replace(/['\\]/g, '')) + '\'];crDraw()">' + (CR.show[id] ? 'Hide' : 'Show') + '</button>' : '') + '<button type="button" class="btn g" onclick="crSet(' + i + ')">Set new</button></div></div>'; }).join('') : '<p class="muted">No match.</p>') + '</div>';
+}
+function crSet(i) {
+  var x = CR.d[CR.t][i], t = CR.t, who = t === 'logins' ? x.user : t === 'mmc' ? x.who : x.name;
+  m74('<h2 style="margin-top:0">New ' + (t === 'logins' ? 'password' : 'PIN') + ' for ' + esc(who) + '</h2><p>The old one stops working at once.' + (t === 'mmc' ? ' Tell the whole team.' : '') + '</p><label>' + (t === 'logins' ? 'Password (leave empty to create one)' : t === 'mmc' ? '6-digit PIN' : '4-digit PIN (leave empty to create one)') + '</label><input type="text" id="crs_v" autocomplete="off"' + (t === 'logins' ? '' : ' inputmode="numeric"') + '><div class="row" style="gap:8px;margin-top:12px"><div><button type="button" class="btn full" id="crs_y">Save</button></div><div><button type="button" class="btn g full" onclick="hide(\'m74\')">Cancel</button></div></div><p id="crs_m"></p>');
+  $('crs_y').onclick = function () {
+    var v = $('crs_v').value.trim(), ok = function (r) { x.pw = r.password || r.pin || v; x.set = true; x.must = false; CR.show[t + (t === 'logins' ? x.user : t === 'mmc' ? x.code : x.gid + '|' + x.name)] = true; hide('m74'); crDraw(); toast('Saved ✓'); }, bad = function (m) { $('crs_y').disabled = false; $('crs_m').innerHTML = '<span class="err">' + esc(m) + '</span>'; };
+    $('crs_y').disabled = true;
+    if (t === 'logins') call('adminUserReset', [S.token, x.user, v, false], ok, bad); else if (t === 'mmc') call('setMmcPin', [S.token, x.code, v], ok, bad); else call('credStaffPin', [S.token, x.row, x.gid, x.name, v], ok, bad);
+  };
+}
+(function () {
+  var rs = renderSideNav; renderSideNav = function () { rs.apply(this, arguments); try { if (!S.role || S.role === 'unit') return;
+    nav71('Today', 'subs', 'clip', 'Unfinished camps' + (SB.d && SB.d.rows.length ? ' <span class="nb">' + SB.d.rows.length + '</span>' : ''), /Needs attention/, (can('attention') || can('data_edit')) && !emlcOnly());
+    var a = [].slice.call(document.querySelectorAll('#sideNav .sng')).filter(function (e) { return /^Admin/.test(e.textContent); })[0], t = a && a.textContent; if (a && crOk()) { a.textContent = 'Admin'; nav71('Admin', 'creds', 'lock', 'Passwords &amp; PINs', /Users, access/, true); a.textContent = t; if (window.FOLD741) FOLD741(); }
+  } catch (e) {} };
+  var st = setTab; setTab = function (t) { if (t === 'creds' && !crOk()) t = 'dash'; if (CUR === 'creds' && t !== 'creds') { CR.d = null; CR.show = {}; if ($('creds_out')) $('creds_out').innerHTML = ''; } var r = st.call(this, t); try { if (S.role !== 'unit') { if (t === 'subs') subPage(); if (t === 'creds') crPage(); } } catch (e) {} return r; };
+  var pb = pinBox; pinBox = function () { return pb.apply(this, arguments).replace('Only the Medical Officer should change it.', 'Only the Medical Officer should change it. The State Office super admin can see this PIN.'); };
+  var c = document.createElement('style'); c.textContent = '.sb75r{display:grid;gap:8px;margin:8px 0}.sb75r label{display:flex;gap:10px;align-items:center;border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:12px;margin:0;font-weight:600}.sb75r input{width:20px;height:20px;min-height:0;margin:0}.sb75l{padding:10px 0;border-bottom:1px solid var(--line,#e5e7eb)}.sb75l span{float:right;font-weight:700;color:#15803d}.sb75l small{display:block;color:#64748b}' +
+    '.cr75{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line,#e5e7eb)}.cr75>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.cr75 small{display:block;color:#64748b}.cr75 .v{flex:0 0 170px;font-size:16px}.cr75 code{font-size:17px;font-weight:700;user-select:all}.cr75 .a{display:flex;gap:6px}.cr75 .btn{margin:0;width:auto;padding:8px 12px}@media(max-width:700px){.cr75{flex-wrap:wrap}.cr75>div:first-child{flex:1 1 100%}.cr75 .v{flex:1}}'; document.head.appendChild(c);
+})();
+
+/* =================== v75.1: the public page =================== */
+(function () {
+  var fh = frontHTML, N = function (x) { return Number(x || 0).toLocaleString('en-IN'); };
+  function sky() { var h = new Date().getHours(); return h < 5 || h >= 19 ? 'night' : h < 9 ? 'dawn' : h < 16 ? 'day' : 'dusk'; }
+  function scene(pc) {
+    return '<svg class="px-sc" viewBox="0 0 1000 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' +
+      '<path class="h1" d="M0 150 L90 96 L170 132 L280 60 L380 120 L470 82 L590 140 L700 70 L820 128 L910 92 L1000 130 V260 H0Z"/><path class="h2" d="M0 190 C120 130 210 180 330 150 S560 120 680 168 S880 140 1000 170 V260 H0Z"/>' +
+      '<path class="h3" d="M0 222 C160 190 300 214 470 200 S800 190 1000 212 V260 H0Z"/>' + [60, 150, 210, 395, 520, 575, 740, 905, 960].map(function (t, i) { var y = 208 + (i % 3) * 3, s = 16 + (i * 7) % 12; return '<path class="tr" d="M' + t + ' ' + (y - s * 2) + ' l' + s * .6 + ' ' + s * 1.4 + ' h-' + s * 1.2 + 'z M' + t + ' ' + (y - s * 1.3) + ' l' + s * .75 + ' ' + s * 1.4 + ' h-' + s * 1.5 + 'z"/>'; }).join('') +
+      '<path class="rd" d="M0 238 H1000"/><path class="rl" d="M0 238 H1000"/></svg><svg class="px-van" viewBox="0 0 68 38" style="--n:' + pc / 100 + '" aria-hidden="true"><rect x="0" y="2" width="50" height="26" rx="4" fill="#fff"/><path d="M50 9 h9 l9 10 v9 h-18z" fill="#fff"/><path d="M53 12 h5 l6 7 h-11z" fill="#7dd3fc"/><rect x="0" y="20" width="68" height="4" fill="#0a7a42"/><path d="M20 7 h6 v-0 M23 5 v10 M18 10 h10" stroke="#dc2626" stroke-width="3.4"/><circle cx="14" cy="30" r="6" fill="#0f172a"/><circle cx="54" cy="30" r="6" fill="#0f172a"/><circle cx="14" cy="30" r="2.3" fill="#cbd5e1"/><circle cx="54" cy="30" r="2.3" fill="#cbd5e1"/></svg>';
+  }
+  function days(p) {
+    var D = p.days || []; if (!D.length) return ''; var m = {}, mx = 1; D.forEach(function (x) { m[x[0]] = x; mx = Math.max(mx, x[2]); });
+    var a = new Date(p.since + 'T00:00:00'), e = new Date(today() + 'T00:00:00'), h = '', from = new Date(e); from.setDate(from.getDate() - 83); if (a < from) a = from; var s = new Date(a); s.setDate(s.getDate() - (s.getDay() + 6) % 7);
+    for (var d = new Date(s); d <= e; d.setDate(d.getDate() + 1)) { var k = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2), x = m[k], l = x ? 1 + Math.min(3, Math.floor(x[2] / mx * 3.99)) : 0, t = dmy(k) + (x ? ': ' + x[1] + ' camps, ' + x[2] + ' patients' : ': no camp');
+      h += d < a ? '<i class="n"></i>' : '<i class="l' + l + '" title="' + t + '" onclick="this.closest(\'.px-c\').querySelector(\'.px-t\').textContent=this.title"></i>'; }
+    var bw = D.slice().sort(function (x, y) { return y[2] - x[2]; })[0];
+    return '<section class="px-c"><h3>Camp days</h3><p>Each square is one day. Darker means more patients seen.</p><div class="px-cal"><div class="px-wd"><span>Mon</span><span>Wed</span><span>Fri</span><span>Sun</span></div><div class="px-g">' + h + '</div></div><p class="px-t">Busiest day: ' + dmy(bw[0]) + ', ' + bw[2] + ' patients in ' + bw[1] + ' camps</p></section>';
+  }
+  frontHTML = function (d) {
+    if (!d.public || !d.pub) return fh(d);
+    var p = d.pub, t = d.totals, F = (DZ && DZ.front) || {}, site = d.site || {}, n = Number(p.patients) || 0, step = n < 1000 ? 500 : n < 10000 ? 1000 : 5000, lo = Math.floor(n / step) * step, hi = lo + step, pc = Math.round((n - lo) / step * 100), SEC = {};
+    SEC.hero = '<section class="px-hero ' + sky() + '"><i class="px-sun"></i><div class="px-tx"><span class="px-k">' + esc(F.kicker || 'Mobile Medical Clinics, Keralam') + '</span><h2>' + esc(site.title || 'Taking healthcare to the tribal settlements of Keralam') + '</h2><div class="px-big"><b data-px="' + n + '">' + N(n) + '</b><span>patients seen in <strong>' + N(p.camps) + '</strong> camps by <strong>' + p.mmcs + '</strong> clinics on wheels<br><small>since ' + esc(dmy(p.since)) + '</small></span></div></div><div class="px-rw">' + scene(pc) + '</div><div class="px-ms"><span>' + N(lo) + '</span><em>' + N(hi - n) + ' more to reach ' + N(hi) + '</em><span>' + N(hi) + '</span></div></section>';
+    var st = [['stetho', 'Meet the doctor', N(n), 'consultations at the settlement'], ['flask', 'Test in the van', N(t.lab), 'patients had lab tests'], ['pill', 'Take medicines home', 'Free', 'given at the camp itself'], ['hospital', 'Go further if needed', N(t.referred), 'referred to a hospital']];
+    SEC.kpis = '<section class="px-c px-j"><h3>What happens at a camp</h3><p>' + esc(String(site.text || 'A doctor, a nurse and a lab technician come to the settlement, so nobody has to travel to a hospital first.').replace(/\{n\}/g, p.mmcs)) + '</p><ol>' + st.map(function (x) { return '<li><i class="ico i-' + x[0] + '"></i><div><span>' + x[1] + '</span><b>' + x[2] + '</b><small>' + x[3] + '</small></div></li>'; }).join('') + '</ol></section>';
+    var g = (t.male + t.female + (t.other || 0)) || 1, w = Math.round(t.female / g * 100), mn = Math.round(t.male / g * 100), dots = ''; for (var i = 0; i < 100; i++) dots += '<i class="' + (i < w ? 'w' : i < w + mn ? 'm' : '') + '"></i>';
+    var K = Object.keys(d.dx).filter(function (k) { return d.dx[k]; }).sort(function (a, b) { return d.dx[b] - d.dx[a]; }).slice(0, 7), mx = d.dx[K[0]] || 1;
+    var M = p.months || [], mm = Math.max.apply(null, M.map(function (m) { return m[2]; }).concat([1])), per = p.camps ? Math.round(n / p.camps) : 0;
+    SEC.charts = '<div class="px-2"><section class="px-c"><h3>Out of every 100 patients</h3><div class="px-d">' + dots + '</div><p class="px-lg"><span class="w">' + w + ' women and girls</span><span class="m">' + mn + ' men and boys</span></p><div class="px-3"><div><b>' + N(t.children) + '</b>children under 14</div><div><b>' + N(t.elderly) + '</b>people over 60</div><div><b>' + N(t.pregnant) + '</b>pregnant women</div></div></section>' +
+      '<section class="px-c"><h3>Why people came</h3><div class="px-b">' + K.map(function (k) { return '<div><span>' + esc(k.replace(' complaints', '').replace(/\//g, ' / ')) + '</span><i style="--w:' + Math.max(3, Math.round(d.dx[k] / mx * 100)) + '%"></i><b>' + N(d.dx[k]) + '</b></div>'; }).join('') + '</div></section></div>' +
+      '<div class="px-2">' + days(p) + '<section class="px-c"><h3>Month by month</h3><p>About ' + per + ' patients at each camp.</p><div class="px-m">' + M.slice(-12).map(function (m) { return '<div><b>' + N(m[2]) + '</b><i style="height:' + Math.max(4, Math.round(m[2] / mm * 110)) + 'px"></i><span>' + new Date(m[0] + '-01T00:00:00').toLocaleString('en-IN', {month: 'short'}) + '</span><small>' + m[1] + ' camps</small></div>'; }).join('') + '</div></section></div>';
+    SEC.about = F.about ? '<section class="px-c"><h3>About the programme</h3><p style="white-space:pre-wrap">' + esc(F.about) + '</p></section>' : '';
+    SEC.contact = F.contact ? '<section class="px-c"><h3>Contact</h3><p style="white-space:pre-wrap">' + esc(F.contact) + '</p></section>' : '';
+    SEC.footer = '<div class="ffoot"><span>' + esc(F.footer || 'Statewide figures update as MMC teams submit their daily reports.') + '</span></div>';
+    var o = (F.sections || [['hero', '', true], ['kpis', '', true], ['charts', '', true], ['about', '', true], ['contact', '', true], ['footer', '', true]]); setTimeout(count, 40);
+    return '<div class="px">' + o.filter(function (x) { return x[2]; }).map(function (x) { return SEC[x[0]] || ''; }).join('') + '</div>';
+  };
+  function count() { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return; document.querySelectorAll('[data-px]').forEach(function (b) { var n = Number(b.dataset.px), t0 = Date.now(); (function f() { var k = Math.min(1, (Date.now() - t0) / 1300); b.textContent = N(Math.round(n * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(f); })(); }); }
+  var c = document.createElement('style'); c.textContent = [
+    '.px{color:#10261c}.px h3{margin:0;font-size:20px;letter-spacing:-.01em}.px-c{background:#fff;border:1px solid #dfe8e2;border-radius:20px;padding:22px;margin:14px 0;min-width:0}.px-c>p{margin:4px 0 14px;color:#4b6357;font-size:14.5px;max-width:62ch}',
+    '.px-hero{position:relative;overflow:hidden;border-radius:26px;margin:14px 0;color:#fff;--a:#0d5c8c;--b:#7cc4d8;--h1:#4f9a8c;--h2:#1f7a56;--h3:#0f5a3a;--sun:#ffe08a}.px-hero.dawn{--a:#355c8a;--b:#f3b27a;--h1:#8f7d8e;--h2:#3f7660;--h3:#14573a;--sun:#ffd27a}.px-hero.dusk{--a:#3b3a72;--b:#ee8f5f;--h1:#8a5f7a;--h2:#36594f;--h3:#123f30;--sun:#ffc46b}.px-hero.night{--a:#0a1430;--b:#1f4166;--h1:#1d3a52;--h2:#12403a;--h3:#0a2b22;--sun:#e8eefc}',
+    '.px-hero{background:linear-gradient(180deg,var(--a),var(--b) 88%)}.px-tx{position:relative;z-index:1;padding:34px 34px 0;text-shadow:0 1px 10px rgba(5,20,30,.35)}.px-k{font-weight:700;font-size:14px;opacity:.95}.px-tx h2{margin:6px 0 18px;font-size:clamp(23px,3.4vw,38px);line-height:1.15;max-width:20ch;text-wrap:balance;letter-spacing:-.02em}.px-big{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}.px-big b{font-size:clamp(60px,11vw,124px);line-height:.86;font-weight:800;letter-spacing:-.045em;font-variant-numeric:tabular-nums}.px-big span{font-size:17px;line-height:1.4;max-width:26ch}.px-big small{opacity:.9;font-size:14px}',
+    '.px-sc{display:block;width:100%;height:230px;margin-top:-28px}.px-sun{position:absolute;right:9%;top:52px;width:86px;height:86px;border-radius:50%;background:var(--sun);box-shadow:0 0 60px 8px color-mix(in srgb,var(--sun) 45%,transparent)}.h1{fill:var(--h1);opacity:.75}.h2{fill:var(--h2)}.h3{fill:var(--h3)}.tr{fill:var(--h3)}.rd{stroke:#28343b;stroke-width:14}.rl{stroke:#f5d76e;stroke-width:1.6;stroke-dasharray:16 12}.px-rw{position:relative}.px-van{position:absolute;bottom:18px;width:74px;height:41px;left:calc(12px + (100% - 98px)*var(--n));animation:pxv 2.2s cubic-bezier(.2,.7,.2,1)}@keyframes pxv{from{left:-80px}}',
+    '.px-ms{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#0c2119;padding:12px 22px;font-size:14px;font-variant-numeric:tabular-nums}.px-ms em{font-style:normal;font-weight:700;color:#ffe08a;text-align:center}',
+    '.px-j ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);position:relative}.px-j li{position:relative;padding-right:16px}.px-j li:not(:last-child):before{content:"";position:absolute;top:23px;left:52px;right:4px;border-top:3px dotted #9cc7b0}.px-j .ico{position:relative;display:block;width:28px;height:28px;color:#0a7a42;background-color:currentColor;margin:10px 0 16px 10px}.px-j span{font-weight:700;font-size:15px}.px-j b{display:block;font-size:32px;line-height:1.15;letter-spacing:-.02em;color:#0a6b3a}.px-j small{color:#4b6357;font-size:13.5px}',
+    '.px-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.px-2 .px-c{margin:0 0 14px}.px-2:first-of-type{margin-top:0}.px-d{display:grid;grid-template-columns:repeat(20,1fr);gap:5px;margin:16px 0 10px}.px-d i{aspect-ratio:1;border-radius:50%;background:#cbd5d0}.px-d .w{background:#0a7a42}.px-d .m{background:#e09a1a}.px-c .px-lg{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:700;color:#10261c}.px-lg span:before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;background:#0a7a42}.px-lg .m:before{background:#e09a1a}.px-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;border-top:1px solid #dfe8e2;padding-top:14px;font-size:13.5px;color:#4b6357}.px-3 b{display:block;font-size:26px;color:#10261c;letter-spacing:-.02em}',
+    '.px-b{display:grid;gap:12px;margin-top:16px}.px-b div{display:grid;grid-template-columns:150px 1fr 52px;gap:10px;align-items:center;font-size:14px}.px-b i{height:16px;width:var(--w);background:#0a7a42;border-radius:3px 8px 8px 3px}.px-b div:nth-child(n+4) i{background:#7db79a}.px-b b{text-align:right;font-variant-numeric:tabular-nums}',
+    '.px-cal{display:flex;gap:8px;overflow-x:auto}.px-wd{display:grid;grid-template-rows:repeat(7,1fr);font-size:11.5px;color:#4b6357}.px-wd span:nth-child(1){grid-row:1}.px-wd span:nth-child(2){grid-row:3}.px-wd span:nth-child(3){grid-row:5}.px-wd span:nth-child(4){grid-row:7}.px-g{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:5px}.px-g i{width:24px;height:24px;border-radius:6px;background:#e6eee9;cursor:pointer}.px-g .n{visibility:hidden}.px-g .l1{background:#b5dcc6}.px-g .l2{background:#6fbb91}.px-g .l3{background:#1f8f57}.px-g .l4{background:#075b31}.px-c .px-t{margin:14px 0 0;font-weight:600;color:#10261c}',
+    '.px-m{display:flex;align-items:flex-end;gap:14px;min-height:180px}.px-m div{flex:1;max-width:90px;text-align:center;font-size:13px;color:#4b6357}.px-m b{color:#10261c;font-size:15px}.px-m i{display:block;background:#1b4b9b;border-radius:8px 8px 0 0;margin:4px 0 6px}.px-m span{font-weight:700;color:#10261c;display:block}.px-m small{font-size:12px}',
+    '@media(max-width:760px){.px-sun{width:44px;height:44px;top:18px;right:18px}.px-tx{padding:24px 20px 0}.px-sc{height:170px}.px-van{width:58px;height:32px;bottom:11px}.px-2{grid-template-columns:1fr;gap:0}.px-c{padding:18px}.px-j ol{grid-template-columns:1fr}.px-j li{display:flex;gap:16px;padding:0 0 14px}.px-j li:not(:last-child):before{top:44px;bottom:0;left:23px;right:auto;border-top:0;border-left:3px dotted #9cc7b0}.px-j .ico{flex:0 0 28px;margin:8px 0 0 10px}.px-b div{grid-template-columns:112px 1fr 44px}.px-ms{padding:11px 14px;font-size:12.5px}.px-d{gap:4px}}',
+    '@media(prefers-reduced-motion:reduce){.px-van{animation:none}}'
+  ].join(''); document.head.appendChild(c);
+})();
+
+/* =================== v75.2: Late entry – the doctor logs in from the same screen and comes straight back to it =================== */
+var LATE_GO = 0;
+function leWho() {
+  QL = qlList(); var h = '';
+  QL.forEach(function (x, i) { if (x.k === 'mo') h += '<button type="button" class="qlb" onclick="LATE_GO=Date.now();qlOpen(' + i + ')"><span class="wi"><i class="ico i-stetho"></i></span><span><b>' + esc(x.name) + '</b><small>Tap and enter your PIN</small></span></button>'; });
+  return (h ? '<div class="qlc"><div class="qlg">' + h + '</div></div>' : '') + '<button type="button" class="btn ' + (h ? 'g ' : '') + 'full" onclick="LATE_GO=Date.now();whoOpen(\'mo\')">' + (h ? 'Another doctor – log in with GID' : 'Doctor login with GID') + '</button>';
+}
+campAsk = (function (o) { return function () { var g = LATE_GO; LATE_GO = 0; if (Date.now() - g < 600000) { campPast(); return; } return o.apply(this, arguments); }; })(campAsk);
+setTab = (function (o) { return function (t) { if (t !== 'late') LATE_GO = 0; return o.apply(this, arguments); }; })(setTab);
+
+/* =================== v76: MMC phone – new home, one theme, fewer options =================== */
+var T76 = {}, IC76 = {
+  go: '<path d="M5 12h14M13 6l6 6-6 6"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  fu: QI.fu[1], indent: QI.indent[1], late: QI.late[1], hist: QI.hist[1], docs: QI.docs[1], govt: QI.govt[1], mrep: QI.mrep[1], contacts: QI.contacts[1], place: QI.place[1],
+  link: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>', text: '<path d="M3 19 9 5l6 14M5 15h8M16 19l3-7 3 7M17 17h4"/>', sync: '<path d="M20 11a8 8 0 1 0-2.3 6M20 5v6h-6"/>', cup: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/>', out: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>'
+};
+var PILOT76 = ((/class="ico ([\w-]+)/.exec((WHO_ROLES.filter(function (w) { return w[0] === 'driver'; })[0] || [])[3] || '') || [])[1]) || 'i-user';
+var ROLE76 = {mo: ['Doctor', 'i-stetho'], lab: ['Lab', 'i-flask'], nurse: ['Nurse', 'i-pill'], driver: ['Pilot', PILOT76]};
+function short76(n) { n = String(n || '').trim(); var p = n.split(/\s+/); return /^Dr\.?$/i.test(p[0]) && p[1] ? 'Dr. ' + p[1] : p[0]; }
+function waiting76() { return WHO_ROLES.filter(function (w) { return !R.staff[w[0]] && !(R.absent || {})[w[0]]; }).map(function (w) { return ROLE76[w[0]] ? ROLE76[w[0]][0] : w[1]; }); }
+/* the one job this person has to do now: [title, detail, action, tone] */
+function done76() { var c = S.veh && load('mmc_carry_' + S.veh.code); return Math.max(c && c.date === today() ? Number(c.camp_no) || 0 : 0, R.camp_date === today() ? (Number(R.camp_no) || 1) - 1 : 0); }
+function job76() {
+  var me = whoNow(); if (!me) return null;
+  var P = R.patients || [], n = P.length, done = done76();
+  var lab = P.filter(function (p) { return p.lab === 'Yes' && !labComplete(p); }).length, med = P.filter(function (p) { return !medDone(p); }).length;
+  if (me.k === 'lab') return lab ? ['Enter lab results', lab + (lab > 1 ? ' patients are waiting' : ' patient is waiting'), "setTab('lab')", 'do', lab] : ['No lab tests waiting', 'The doctor\'s requests appear here by themselves.', "setTab('lab')", 'rest'];
+  if (me.k === 'nurse') return med ? ['Give medicines', med + (med > 1 ? ' patients are waiting' : ' patient is waiting'), "setTab('med')", 'do', med] : ['No medicines waiting', 'The doctor\'s prescriptions appear here by themselves.', "setTab('med')", 'rest'];
+  if (done && !R.held && !n) return ['Nothing more to do today', 'Tap only if you are going to another camp today.', 'openCamp()', 'rest'];
+  if (R.held === 'No') return ['Send the no-camp report', 'Give the reason and submit.', 'openCamp()', 'do'];
+  if (R.logout_time) return ['Submit today\'s report', 'Check the summary, then submit.', "setTab('submit')", 'do'];
+  if (!campReady()) return ['Enter the camp details', 'Camp site, Pilot and starting odometer', 'openCamp()', 'do'];
+  if (!allIn()) return ['Complete the team', 'Not in yet: ' + waiting76().join(', '), 'openCamp()', 'do'];
+  return n ? ['Add the next patient', n + ' entered so far', "setTab('opd')", 'do'] : ['Add the first patient', 'The team and camp details are ready.', "setTab('opd')", 'do'];
+}
+function login76() {
+  QL = qlList(); var h = '';
+  ['mo', 'lab', 'nurse'].forEach(function (k) {
+    var i = QL.findIndex(function (x) { return x.k === k; }), inn = R.staff[k], r = ROLE76[k];
+    h += '<button type="button" class="' + (inn ? 'in' : '') + '" onclick="' + (i > -1 ? 'qlOpen(' + i + ')' : 'whoOpen(\'' + k + '\')') + '"><i class="ico ' + r[1] + '"></i><span><b>' + r[0] + '</b><small>' + (i > -1 ? esc(QL[i].name) : 'Log in with GID') + '</small></span>' + (inn ? '<em>On duty</em>' : '') + '</button>';
+  });
+  return '<section class="u-log"><h2>Who is using this phone?</h2>' + h + '<button type="button" class="alt" onclick="setTab(\'who\')">Someone else</button></section>';
+}
+function track76() {
+  var n = (R.patients || []).length, S5 = [['Site', campReady()], ['Team', allIn()], ['Patients', !!R.logout_time], ['Close', !!R.logout_time], ['Submit', false]], cur = S5.findIndex(function (x) { return !x[1]; });
+  if (R.held === 'No' || (done76() && !R.held && !n)) return '';
+  return '<ol class="u-tr">' + S5.map(function (x, i) { return '<li class="' + (x[1] ? 'ok' : i === cur ? 'now' : '') + '"><i>' + (x[1] ? SVG(IC76.ok) : i + 1) + '</i><span>' + x[0] + '</span></li>'; }).join('') + '</ol>';
+}
+function team76() {
+  return '<div class="u-tm">' + WHO_ROLES.map(function (w) { var v = R.staff[w[0]], a = (R.absent || {})[w[0]], r = ROLE76[w[0]] || [w[1], 'i-user'];
+    return '<button type="button" class="' + (v ? 'in' : a ? 'ab' : '') + '" onclick="var d=$(\'tm72\');if(d)d.open=!d.open"><i class="ico ' + r[1] + '"></i><b>' + r[0] + '</b><small>' + (v ? esc(short76(v.name)) : a ? 'Absent' : 'Not in') + '</small></button>'; }).join('') + '</div>';
+}
+home72 = (function (orig) { return function () {
+  var tm0 = $('tm72'), ck0 = document.querySelector('#home72 details.ckl');   // the redraw below throws these away
+  orig.apply(this, arguments);
+  var box = $('home72'); if (!box || S.role !== 'unit' || !R || box.dataset.u76) return; box.dataset.u76 = 1;
+  var tc = $('todayCard'); T76 = {}; tc.querySelectorAll('.more65 .mini').forEach(function (b) { T76[b.dataset.tile] = {on: b.getAttribute('onclick') || '', warn: !!b.querySelector('.err')}; });
+  if (tc.querySelector('.more65 .lecard')) T76.late = {on: tc.querySelector('.more65 .lecard').getAttribute('onclick') || "setTab('late')"};
+  var me = whoNow(), k = me ? me.k : '', hr = new Date().getHours(), P = R.patients || [], n = P.length, j = job76();
+  var lab = P.filter(function (p) { return p.lab === 'Yes' && !labComplete(p); }).length, med = P.filter(function (p) { return !medDone(p); }).length;
+  var tool = function (key, label) { return T76[key] ? '<button type="button" onclick="' + T76[key].on.replace(/"/g, '&quot;') + '">' + SVG(IC76[key]) + '<b>' + label + '</b></button>' : ''; };
+  var tools = !k ? tool('late', 'Late entry (doctor)') : tool('fu', 'Follow-ups') + tool('indent', 'Indent') + (k === 'mo' ? tool('late', 'Late entry') : '');
+  var h = '<div class="u-hi"><h1>' + (hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening') + (me ? ', ' + esc(short76(me.name)) : '') + '</h1><p>' + esc(new Date().toLocaleDateString('en-IN', {weekday: 'long', day: 'numeric', month: 'long'})) + (R.held === 'No' ? ' · No camp today' : R.settlement ? ' · ' + esc(R.settlement) : '') + '</p></div>' +
+    (done76() ? '<p class="u-dn">' + SVG(IC76.ok) + '<span>' + (done76() > 1 ? done76() + ' camps' : 'Today\'s camp') + ' submitted</span></p>' : '') +
+    (j ? '<button type="button" class="u-job ' + j[3] + '" onclick="' + j[2] + '">' + (j[4] ? '<strong>' + j[4] + '</strong>' : '') + '<span><small>' + (j[3] === 'do' ? 'Do this now' : 'All clear') + '</small><b>' + esc(j[0]) + '</b><em>' + esc(j[1]) + '</em></span><i>' + SVG(j[3] === 'do' ? IC76.go : IC76.ok) + '</i></button>' : login76()) +
+    (T76.mine && T76.mine.warn ? '<button type="button" class="u-note" onclick="showHistory()">A camp photo is still to be added <b>Add photo</b></button>' : '') + track76() +
+    (n ? '<div class="u-n"><div><b>' + n + '</b>patients</div><div class="' + (lab ? 'w' : '') + '"><b>' + lab + '</b>lab waiting</div><div class="' + (med ? 'w' : '') + '"><b>' + med + '</b>medicines waiting</div></div>' : '') + team76();
+  var top = document.createElement('div'); top.id = 'h72'; top.className = 'u-top'; top.innerHTML = h;
+  ['.h72', '.cta72', '.sec72', '.qa72'].forEach(function (s) { box.querySelectorAll(s).forEach(function (e) { e.remove(); }); });
+  box.insertBefore(top, box.firstChild);
+  if (ck0 && !document.querySelector('#todayCard details.ckl')) box.appendChild(ck0);
+  var tm = $('tm72') || tm0; if (tm) { top.appendChild(tm); tm.open = false; }
+  var ck = box.querySelector('details.ckl'); if (ck && k !== 'mo') ck.style.display = 'none';
+  if (tools) { var d = document.createElement('div'); d.className = 'u-tl'; d.innerHTML = tools; top.appendChild(d); }
+  var a = document.createElement('div'); a.className = 'cta72 u-an'; top.appendChild(a);   // reminders (indent) are placed after this point
+  try { mlApply(box); } catch (e) {}
+}; })(home72);
+
+/* the phone menu: a plain list, only what is not already on Home or in the bottom bar */
+menu72 = function () {
+  var m = $('menu72s'); if (!m) { m = document.createElement('div'); m.id = 'menu72s'; m.className = 'modal hidden'; m.onclick = function (e) { if (e.target === m) hide('menu72s'); }; document.body.appendChild(m); }
+  var me = whoNow(), k = me ? me.k : '', L = [], row = function (ic, t, on, sub) { return '<button type="button" onclick="hide(\'menu72s\');' + on.replace(/"/g, '&quot;') + '">' + SVG(IC76[ic]) + '<span><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span></button>'; };
+  var t = function (key, label, sub) { return T76[key] ? row(key, label, T76[key].on, sub) : ''; };
+  var work = k ? t('hist', 'Patient history', 'Search earlier visits') + t('docs', 'Documents', 'OPD slip, prescription, lab result, referral letter') + t('govt', 'Govt portal entry', 'Copy patients to the Government portal') + t('mrep', 'Monthly report') : '<p class="u-p">Log in as a staff member to see patient history, documents and reports.</p>';
+  if (typeof plCur === 'function' && plCur()) work += row('place', 'About this camp site', 'plOpen(plCur())');
+  if (certData() && ((certData().mine || []).length || (certData().wall || []).length)) work += row('cup', 'Appreciation', 'awOpen()');
+  var help = row('contacts', 'Contacts', 'ctOpen()', 'Programme Manager and State Office') + (!inApp() && 'RTCPeerConnection' in window ? row('link', 'Link phones without internet', 'pxPage()', pxOpen().length ? pxOpen().length + ' linked' : 'Share the camp by hotspot') : '');
+  var phone = row('text', 'Larger text and sunlight mode', 'dispOpen()') + row('sync', 'Get the latest lists', "$('refBtn').click()", 'Medicines, camp plan, staff');
+  m.innerHTML = '<div class="card u-mn"><div class="mrow"><div><b>' + esc(S.veh ? S.veh.reg : 'MMC') + '</b><small>' + esc(S.veh ? S.veh.district + (me ? ' · ' + me.name : '') : '') + '</small></div><button type="button" class="btn g" onclick="hide(\'menu72s\')">Close</button></div>' + langBar() + work + '<h3>Help</h3>' + help + '<h3>This phone</h3>' + phone +
+    (me ? row('out', 'End duty: log out ' + esc(short76(me.name)), 'staffLogout()') : '') + '<button type="button" class="u-lo" onclick="hide(\'menu72s\');doLogout()">' + SVG(IC76.out) + '<span><b>Log out of this MMC</b></span></button></div>';
+  show('menu72s'); try { mlApply(m); } catch (e) {}
+};
+bnav = function () {
+  var el = $('bnav'); if (S.role !== 'unit' || !S.token) { if (el) el.remove(); document.body.classList.remove('hasbnav', 'u76'); return; }
+  document.body.classList.add('u76', 'th-modern'); document.body.classList.remove('th-dark');
+  if (!el) { el = document.createElement('nav'); el.id = 'bnav'; document.body.appendChild(el); } document.body.classList.add('hasbnav');
+  var on = CUR === 'dash' ? 'dash' : CUR === 'stock' ? 'stock' : ['camp', 'opd', 'lab', 'med', 'submit', 'sum', 'who'].indexOf(CUR) > -1 ? 'camp' : '';
+  el.innerHTML = [['dash', 'Home', '<path d="M3 11 12 4l9 7M5 10v10h14V10"/>', "setTab('dash')"], ['camp', 'Camp', QI.camp[1], 'openCamp()'], ['stock', 'Stock', QI.stock[1], "setTab('stock')"], ['mine', 'Reports', QI.mine[1], 'showHistory()'], ['menu', 'Menu', IC76.menu, 'menu72()']].map(function (x) { return '<button type="button" class="' + (on === x[0] ? 'on' : '') + '" onclick="' + x[3] + '"><span class="p">' + SVG(x[2]) + '</span><b>' + x[1] + '</b></button>'; }).join('');
+};
+dispOpen = (function (o) { return function () { o.apply(this, arguments); if (S.role === 'unit') { var s = $('thSeg'); if (s) { if (s.previousElementSibling) s.previousElementSibling.remove(); s.remove(); } } }; })(dispOpen);
+mlSet = (function (o) { return function () { o.apply(this, arguments); var m = $('menu72s'); if (m && !m.classList.contains('hidden')) menu72(); }; })(mlSet);
+Object.assign(MLD, {"Today's camp submitted": "ഇന്നത്തെ ക്യാമ്പ് സമർപ്പിച്ചു", "Who is using this phone?": "ഈ ഫോൺ ഉപയോഗിക്കുന്നത് ആരാണ്?", "Do this now": "ഇപ്പോൾ ചെയ്യേണ്ടത്", "All clear": "എല്ലാം പൂർത്തിയായി", "Enter the camp details": "ക്യാമ്പ് വിവരങ്ങൾ ചേർക്കുക", "Camp site, Pilot and starting odometer": "ക്യാമ്പ് സ്ഥലം, പൈലറ്റ്, തുടക്കത്തിലെ ഓഡോമീറ്റർ", "Complete the team": "ടീം പൂർത്തിയാക്കുക", "Add the first patient": "ആദ്യ രോഗിയെ ചേർക്കുക", "Add the next patient": "അടുത്ത രോഗിയെ ചേർക്കുക", "Submit today's report": "ഇന്നത്തെ റിപ്പോർട്ട് സമർപ്പിക്കുക", "Enter lab results": "ലാബ് ഫലങ്ങൾ ചേർക്കുക", "Give medicines": "മരുന്നുകൾ നൽകുക", "No lab tests waiting": "ലാബ് പരിശോധനകൾ ബാക്കിയില്ല", "No medicines waiting": "മരുന്ന് നൽകാൻ ബാക്കിയില്ല", "Doctor": "ഡോക്ടർ", "Lab": "ലാബ്", "Nurse": "നഴ്സ്", "Pilot": "പൈലറ്റ്", "Someone else": "മറ്റൊരാൾ", "On duty": "ഡ്യൂട്ടിയിൽ", "Not in": "എത്തിയിട്ടില്ല", "Absent": "ഹാജരില്ല", "Follow-ups": "തുടർ പരിശോധന", "Indent": "ഇൻഡന്റ്", "Late entry": "വൈകിയ എൻട്രി", "Camp": "ക്യാമ്പ്", "Menu": "മെനു", "Team": "ടീം", "Site": "സ്ഥലം", "Patients": "രോഗികൾ", "Submit": "സമർപ്പിക്കുക", "patients": "രോഗികൾ", "lab waiting": "ലാബ് ബാക്കി", "medicines waiting": "മരുന്ന് ബാക്കി", "Help": "സഹായം", "This phone": "ഈ ഫോൺ", "Larger text and sunlight mode": "വലിയ അക്ഷരവും വെയിലത്തുള്ള മോഡും", "Get the latest lists": "പുതിയ ലിസ്റ്റുകൾ എടുക്കുക", "Link phones without internet": "ഇന്റർനെറ്റ് ഇല്ലാതെ ഫോണുകൾ ബന്ധിപ്പിക്കുക"});
+(function () { var c = document.createElement('style'); c.textContent = [
+  'body.u76{--g:#0b5d3b;--g2:#e3f0e8;--b:#0b5d3b;--b2:#e3f0e8;--ink:#14241c;--mut:#4d6156;--line:#d3dfd7;--bg:#eef4f0;--r:16px;--sh:none;--sun:#ffc629;background:#eef4f0!important;color:#14241c}',
+  'body.unit.u76.th-modern header,body.unit.u76 .appbar{background:#0b5d3b!important;box-shadow:none!important;border-radius:0!important}body.u76 #menu72{display:none!important}body.u76 .card,body.u76 .today,body.u76 .rolebar,body.u76 .stepper,body.u76 .md72,body.u76 .skc{box-shadow:none!important;border:1px solid #d3dfd7!important;border-radius:16px!important;background:#fff!important}',
+  'body.u76 .btn:not(.g):not(.r){background:#0b5d3b!important;box-shadow:none!important;color:#fff}body.u76 .btn.g:not(.nomll .btn){background:#fff!important;border:1.5px solid #b9cbc0!important;color:#14241c}body.u76 .btn{min-height:46px;font-size:15.5px;border-radius:12px}body.u76 .muted{color:#4d6156}',
+  'body.u76 input:not([type=checkbox]):not([type=radio]),body.u76 select,body.u76 textarea{background:#fff;border:1.5px solid #a9bdb1!important;min-height:48px}body.u76 input:focus,body.u76 select:focus,body.u76 textarea:focus{border-color:#0b5d3b!important;box-shadow:0 0 0 3px rgba(255,198,41,.55)!important}body.u76 button:focus-visible{outline:3px solid #ffc629;outline-offset:2px}',
+  'body.u76 .seg{background:#dfeae3}body.u76 .seg button{min-height:42px;font-size:14.5px;color:#2c4337}body.u76 .seg button.on{background:#0b5d3b;color:#fff;box-shadow:none}body.u76 #toast{bottom:104px!important;left:16px;right:16px;transform:none;max-width:none;background:#14241c;font-size:15px}body.u76 .stepnav~#toast{bottom:110px}',
+  '.u-an{display:none!important}.u-hi{padding:4px 4px 12px}.u-hi h1{margin:0;font-size:25px;line-height:1.2;font-weight:750;letter-spacing:-.02em;color:#14241c}.u-hi p{margin:3px 0 0;font-size:15px;color:#4d6156}',
+  '.u-job{display:flex;align-items:center;gap:14px;width:100%;min-height:124px;text-align:left;font:inherit;border:0;border-radius:20px;padding:18px;cursor:pointer;color:#14241c}.u-job.do{background:#ffc629}.u-job.rest{background:#fff;border:1.5px solid #b9cbc0}.u-job span{flex:1;min-width:0}.u-job small{display:block;font-size:14px;font-weight:650}.u-job b{display:block;font-size:25px;line-height:1.15;letter-spacing:-.02em;margin:4px 0 5px}.u-job em{display:block;font-style:normal;font-size:15.5px;line-height:1.35}.u-job strong{font-size:58px;line-height:1;letter-spacing:-.04em;font-weight:800}.u-job>i{flex:0 0 50px;height:50px;border-radius:50%;background:#14241c;color:#ffc629;display:grid;place-items:center}.u-job.rest>i{background:#e3f0e8;color:#0b5d3b}.u-job i svg{width:26px;height:26px}.u-job:active{transform:scale(.985)}',
+  '.u-log{background:#ffc629;border-radius:20px;padding:16px}.u-log h2{margin:0 0 12px;font-size:21px;letter-spacing:-.01em;color:#14241c}.u-log button{display:flex;align-items:center;gap:14px;width:100%;min-height:66px;margin:0 0 8px;padding:8px 14px;border:0;border-radius:14px;background:#fff;color:#14241c;font:inherit;text-align:left;cursor:pointer}.u-log .ico{width:28px;height:28px;flex:0 0 28px;color:#0b5d3b;background-color:currentColor}.u-log span{flex:1;min-width:0}.u-log b{display:block;font-size:18px}.u-log small{display:block;font-size:14.5px;color:#4d6156}.u-log em{font-style:normal;font-size:13.5px;font-weight:700;color:#0b5d3b}.u-log .alt{min-height:44px;margin:0;background:transparent;justify-content:center;font-weight:700;text-decoration:underline}',
+  '.u-dn{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:10px 14px;border-radius:14px;background:#0b5d3b;color:#fff;font-size:16px;font-weight:650}.u-dn svg{width:22px;height:22px;stroke-width:3}','.u-note{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:50px;margin-top:10px;padding:8px 14px;border:1.5px solid #c4551b;border-radius:14px;background:#fff;color:#7d2f07;font:inherit;font-size:15px;text-align:left}.u-note b{text-decoration:underline;white-space:nowrap}',
+  '.u-tr{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);margin:18px 0 14px;padding:0}.u-tr li{position:relative;text-align:center;font-size:13.5px;color:#4d6156}.u-tr li:not(:first-child):before{content:"";position:absolute;top:14px;left:-50%;width:100%;height:4px;background:#c9d7ce}.u-tr li.ok+li:before{background:#0b5d3b}.u-tr i{position:relative;z-index:1;display:grid;place-items:center;width:32px;height:32px;margin:0 auto 5px;border-radius:50%;background:#c9d7ce;color:#2c4337;font-style:normal;font-weight:750;font-size:15px}.u-tr .ok i{background:#0b5d3b;color:#fff}.u-tr .now i{background:#ffc629;color:#14241c;box-shadow:0 0 0 3px #14241c}.u-tr .now span{font-weight:750;color:#14241c}.u-tr svg{width:18px;height:18px;stroke-width:3}',
+  '.u-n{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border:1px solid #d3dfd7;border-radius:16px;margin-bottom:10px;padding:12px 0;text-align:center;font-size:13.5px;color:#4d6156}.u-n div+div{border-left:1px solid #d3dfd7}.u-n b{display:block;font-size:28px;line-height:1.1;color:#14241c}.u-n .w b{color:#a3420c}',
+  '.u-tm{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.u-tm button{min-width:0;border:1.5px dashed #a9bdb1;background:transparent;border-radius:14px;padding:10px 4px;font:inherit;color:#4d6156;text-align:center;cursor:pointer}.u-tm .in{background:#fff;border:1.5px solid #0b5d3b;color:#0b5d3b}.u-tm .ico{width:22px;height:22px;background-color:currentColor;display:inline-block}.u-tm b{display:block;font-size:14px;color:#14241c}.u-tm small{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+  'body.u76 #tm72{border:0!important;background:transparent!important;padding:0!important;margin:0!important;box-shadow:none!important}body.u76 #tm72>summary{display:none}body.u76 #tm72[open]{background:#fff!important;border:1px solid #d3dfd7!important;border-radius:16px!important;padding:8px 14px!important;margin-top:8px!important}',
+  '.u-tl{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin:12px 0}.u-tl button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:60px;padding:6px;border:1px solid #d3dfd7;border-radius:14px;background:#fff;color:#14241c;font:inherit;font-size:15px;cursor:pointer}.u-tl svg{width:24px;height:24px;flex:0 0 24px;color:#0b5d3b;stroke:#0b5d3b}@media(max-width:430px){.u-tl:has(button:nth-child(3)) button{flex-direction:column;gap:3px;min-height:74px}}',
+  'body.unit.u76.th-modern #bnav{left:0;right:0;bottom:0;border-radius:0;border:0;border-top:1px solid #c9d7ce;background:#fff;box-shadow:none;padding:6px 4px max(6px,env(safe-area-inset-bottom))}body.unit.u76.th-modern #bnav button,body.unit.u76.th-modern #bnav button.on,body.unit.u76.th-modern #bnav button:nth-child(2){background:none;color:#4d6156;padding:0;font-size:13px!important}body.unit.u76.th-modern #bnav b{display:block;font-size:13.5px;font-weight:600}body.unit.u76.th-modern #bnav .p{display:grid;place-items:center;width:58px;height:32px;margin:0 auto 2px;border-radius:16px}body.unit.u76.th-modern #bnav button svg,body.unit.u76.th-modern #bnav button:nth-child(2) svg{width:25px;height:25px;margin:0;padding:0;background:none;box-shadow:none;border-radius:0;color:inherit}body.unit.u76.th-modern #bnav button.on{color:#0b5d3b}body.unit.u76.th-modern #bnav button.on .p{background:#0b5d3b;color:#fff}body.unit.u76.th-modern #bnav .on b{font-weight:750}',
+  '.u-mn>button,.u-lo{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:8px 4px;border:0;border-bottom:1px solid #d3dfd7;background:none;color:#14241c;font:inherit;text-align:left;cursor:pointer}.u-mn>button svg{width:25px;height:25px;flex:0 0 25px;color:#0b5d3b;stroke:#0b5d3b}.u-mn>button b{display:block;font-size:16.5px;font-weight:650}.u-mn small{display:block;font-size:14px;color:#4d6156}.u-mn h3{margin:18px 0 2px;font-size:15px;color:#4d6156}.u-mn .mrow b{font-size:19px}.u-mn .mrow .btn{width:auto;margin:0}.u-mn .u-lo,.u-mn .u-lo svg{color:#a11b12!important;stroke:#a11b12;border:0}.u-p{font-size:15px;color:#4d6156;margin:12px 0}.u-mn .nomll{text-align:left!important;margin:10px 0!important}.u-mn .nomll .btn{padding:8px 14px!important;font-size:15px!important}',
+  'body.u76 .teaml .tm{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}body.u76 .teaml .tm>div{flex:1 1 180px;min-width:0}body.u76 .teaml .tm>select{flex:1 1 120px;width:auto;margin-left:0}body.u76 .teaml .tm small{font-size:14px}body.u76 .stepper .st{font-size:13px!important}body.u76 .stepper .st .dot{box-shadow:none!important}body.u76 .md72 .rr>div,body.u76 .md72 .k3 div{background:#f3f8f5}body.u76 .md72 .rr span,body.u76 .md72 .k3 span{font-size:13px;color:#4d6156}body.u76 label{font-size:15px}',
+  'body.u76 .pt{box-shadow:none!important;border:1px solid #d3dfd7!important;border-left:5px solid #0b5d3b!important}body.u76 .pt .act button{min-height:42px;font-size:14.5px}body.u76 .stepnav,body.u76 .fbar{border-radius:0!important;box-shadow:none!important;border-top:1px solid #c9d7ce}',
+  '.nomll .btn.g{border:1.5px solid #b9cbc0;box-shadow:none}body.u76 #myDash .since,body.u76 #myDash details.fulld{display:none}body.unit.u76 .u-hi{padding-top:14px}body.u76 .stepper .st span:not(.dot){font-size:12.5px!important}','body.u76 .md72 .rr>div,body.u76 .md72 .k3>div{min-width:0}body.big.u76 .md72 .rr,body.outdoor.u76 .md72 .rr{grid-template-columns:1fr}body.big.u76 .u-tm,body.outdoor.u76 .u-tm{grid-template-columns:1fr 1fr}@media(max-width:350px){body.u76 .md72 .rr{grid-template-columns:1fr}}','body.u76 .st.on .dot{background:#0b5d3b;color:#fff!important}body.u76 .st.on .dot svg{color:#fff;stroke:#fff}','body.u76 #todayCard{display:flex;flex-direction:column}body.u76 #todayCard>*{width:100%}body.u76 #todayCard>.stale,body.u76 #todayCard>.unsent{order:-1}body.u76 .stale{margin:4px 0 12px;font-size:15px}','body.outdoor.u76{filter:none;--mut:#14241c}body.outdoor .u-job.do,body.outdoor .u-log{outline:3px solid #14241c}'
+].join(''); document.head.appendChild(c); })();
+
+/* =================== v76: office – fewer menu entries =================== */
+var GRP76 = [['Staff attendance &amp; login', [['attn', 'Attendance'], ['team', 'Teams &amp; login']]], ['Reports &amp; downloads', [['rep', 'Daily report'], ['mrep', 'Monthly report'], ['docs', 'Documents'], ['exp', 'Data download']]], ['Medicines', [['mstat', 'Stock status'], ['mmed', 'Medicine list per MMC']]]];
+function navKey76(b) { var m = /setTab\('(\w+)'/.exec(b.getAttribute('onclick') || ''); return b.dataset.n71 || (m && m[1]) || ''; }
+renderSideNav = (function (orig) { return function () {
+  var r = orig.apply(this, arguments);
+  try {
+    if (!S.role || S.role === 'unit') return r; var nav = $('sideNav'), B = {}; if (!nav) return r;
+    [].slice.call(nav.querySelectorAll('button')).forEach(function (b) { var k = navKey76(b); if (k) B[k] = b; });
+    GRP76.forEach(function (g) { var L = g[1].filter(function (x) { return B[x[0]]; }); g.have = L; if (L.length < 2) return;
+      var f = B[L[0][0]], ic = f.querySelector('i'); f.innerHTML = (ic ? ic.outerHTML : '') + g[0]; if (L.some(function (x) { return x[0] === CUR; })) f.classList.add('on');
+      L.slice(1).forEach(function (x) { B[x[0]].remove(); }); });
+    var head = [].slice.call(nav.querySelectorAll('.sng')), adm = head.filter(function (e) { return /^Admin/.test(e.textContent); })[0];
+    if (adm && B.cert) adm.parentNode.insertBefore(B.cert, adm.nextSibling);
+    var me = [].slice.call(nav.querySelectorAll('button')).filter(function (b) { return /^(Display & theme|Quick PIN login)/.test(b.textContent.trim()); });
+    if (me.length) { var h = document.createElement('div'); h.className = 'sng'; h.textContent = 'Me'; var o = nav.querySelector('.snout'); nav.insertBefore(h, o || null); me.forEach(function (b) { nav.insertBefore(b, o || null); }); }
+    head.forEach(function (e) { var x = e.nextElementSibling; if (!x || x.classList.contains('sng')) e.remove(); });
+    if (window.FOLD741) FOLD741();
+  } catch (e) { console.log('nav76', e); }
+  return r;
+}; })(renderSideNav);
+function tabs76() {
+  document.querySelectorAll('.g76').forEach(function (e) { e.remove(); }); if (!S.role || S.role === 'unit') return;
+  GRP76.forEach(function (g) { var L = g.have || []; if (L.length < 2 || !L.some(function (x) { return x[0] === CUR; })) return; var v = $('roleBar'); if (!v) return;
+    v.insertAdjacentHTML('afterend', '<div class="seg wrap74 g76">' + L.map(function (x) { return '<button type="button" class="' + (x[0] === CUR ? 'on' : '') + '" onclick="setTab(\'' + x[0] + '\')">' + x[1] + '</button>'; }).join('') + '</div>'); });
+}
+setTab = (function (o) { return function () { var r = o.apply(this, arguments); try { if (S.role && S.role !== 'unit') { renderSideNav(); tabs76(); } } catch (e) {} return r; }; })(setTab);
+/* phone menu of the office: "Me" once */
+mn74 = (function (o) { return function () { o.apply(this, arguments); try {
+  var H = [].slice.call(document.querySelectorAll('#mn74 .mg74')).filter(function (h) { return h.textContent.trim() === 'Me'; }); if (H.length < 2) return;
+  var g1 = H[0].nextElementSibling, g2 = H[1].nextElementSibling; [].slice.call(g1.children).forEach(function (b) { if (/Quick PIN/.test(b.textContent)) g2.appendChild(b); }); g1.remove(); H[0].remove();
+} catch (e) {} }; })(mn74);
+/* office home: daily work only */
+groupHome = (function (o) { return function () {
+  try { var g = $('homeGrid'); if (g) {
+    var at = function (k) { return [].slice.call(g.querySelectorAll('.mcard')).filter(function (c) { return (c.getAttribute('onclick') || '').indexOf("setTab('" + k + "')") > -1; })[0]; };
+    var add = function (k, cls, ic, t, sub, after) { var ref = at(after) || g.firstElementChild, b = document.createElement('button'); b.type = 'button'; b.className = 'mcard ' + cls; b.setAttribute('onclick', "setTab('" + k + "')"); b.innerHTML = '<span class="mi">' + SVG(ic) + '</span><span class="mt"><b>' + t + '</b><small>' + sub + '</small></span><span class="chev">›</span>'; if (ref) ref.insertAdjacentElement('afterend', b); else g.appendChild(b); };
+    ['mrep', 'exp', 'site', 'mmed', 'docs'].forEach(function (k) { var c = at(k); if (c && (k !== 'docs' || at('rep'))) c.remove(); });
+    if ((can('attention') || can('data_edit')) && !emlcOnly()) add('subs', 'c3', QI.govt[1], 'Unfinished camps' + (SB.d && SB.d.rows.length ? ' <span class="nb">' + SB.d.rows.length + '</span>' : ''), 'Camps not submitted, and requests from MMCs', 'alert');
+    if (can('reports') || can('data_edit')) add('lent', 'c5', QI.late[1], 'Late entries' + (LLN ? ' <span class="nb">' + LLN + '</span>' : ''), 'Back camps to check', at('day') ? 'day' : 'alert');
+  } } catch (e) { console.log('home76', e); }
+  return o.apply(this, arguments);
+}; })(groupHome);
+NAVOF.subs = 'Today'; NAVOF.lent = 'Camps & patients';
+/* MMC PINs are managed in Passwords & PINs only */
+function pinCard76() { if (!crOk()) return; var p = $('pin_code'), c = p && p.closest('.card'); if (c) c.outerHTML = '<div class="card"><h2>MMC login PIN</h2><p class="muted">PINs and passwords are now in one place.</p><button type="button" class="btn" onclick="setTab(\'creds\')">Open Passwords &amp; PINs</button></div>'; }
+setTab = (function (o) { return function (t) { var r = o.apply(this, arguments); if (t === 'users') [100, 700, 1800].forEach(function (d) { setTimeout(function () { try { pinCard76(); } catch (e) {} }, d); }); return r; }; })(setTab);
+(function () { var c = document.createElement('style'); c.textContent = '.g76{margin:10px 0;background:#e6edf5}body.office .g76{max-width:1100px}'; document.head.appendChild(c); })();
+/* v76.1: long forms keep their white page when scrolled; team login rows do not overlap on phones */
+(function () { var c = document.createElement('style'); c.textContent = 'body.unit .modal,body.office .modal,body .modal{align-items:flex-start}body .modal>.card{height:auto;flex:0 1 auto}@media(max-width:480px){body.office .modal>.card{min-height:100dvh}' +
+  '.tmc .tmr{grid-template-columns:78px minmax(0,1fr) auto}.tmc .tmr>small{grid-column:1;grid-row:1}.tmc .tmr>div{grid-column:2;grid-row:1}.tmc .tmr>.chip{grid-column:2;grid-row:2;justify-self:start}.tmc .tmr>.tmb{grid-column:3;grid-row:1/3;justify-self:end}}'; document.head.appendChild(c); })();
 </script>
 </body>
 </html>
